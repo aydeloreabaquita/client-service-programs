@@ -2,6 +2,8 @@
 
 **Aydelore Abaquita** · Operations support, automation, documentation & web solutions
 
+**[Open the live client-facing services catalog](https://aydeloreabaquita.github.io/client-service-programs/)**
+
 [Portfolio](https://aydeloreabaquita.github.io/) · [Contact me](https://aydeloreabaquita.github.io/contact.html) · [Individual deliverable samples](https://github.com/aydeloreabaquita/business-workflow-visual-samples#readme)
 
 > Build your workflow. Automate repetitive work. Delegate with confidence.
