@@ -1,15 +1,15 @@
 # Stride Virtual Support — Cloudflare deployment
 
-Public site + private team operations tracker. This is a deployment-ready starter, not an active Cloudflare account deployment until the steps below are completed. No client information is stored in the public GitHub repository. Never commit real inquiries, D1 exports, shared passwords or API secrets.
+Public site + private team operations tracker. The source has been deployed to the Stride Cloudflare account. The live discovery form and D1 connection were tested successfully using a fictional inquiry, which was removed. Private workspace authentication is still to be activated. Keep the workspace restricted until sign-in is verified. No client information is stored in the public GitHub repository. Never commit real inquiries, D1 exports, shared passwords or API secrets.
 
 ## URLs after deployment
 
-- Public website: the Worker URL assigned by Cloudflare (or an owned custom domain).
-- Discovery requests: `/discovery.html` (secure form with direct email/WhatsApp fallback).
-- Private workspace: `/workspace/`.
+- Public website: https://stride-virtual-support.stridevirtualsupport.workers.dev/
+- Discovery requests: https://stride-virtual-support.stridevirtualsupport.workers.dev/discovery.html (secure form with direct email/WhatsApp fallback).
+- Private workspace: https://stride-virtual-support.stridevirtualsupport.workers.dev/workspace/ (requires team authentication configuration).
 - Private team API: `/api/team/*`.
 
-On the existing GitHub Pages site, the same discovery form prepares an email or WhatsApp message until the Cloudflare deployment is live. These messages are only received if the client presses Send in their messaging app; they must be added manually to the tracker. The Cloudflare-hosted form submits directly to D1 after verification. Its response includes a reference only after a successful database write.
+The GitHub Pages discovery form now forwards visitors to the Cloudflare deployment. Email/WhatsApp messages are only received if the client presses Send and must be added manually to the tracker. The Cloudflare-hosted form submits directly to D1 after verification. Its response includes a reference only after a successful database write.
 
 ## Deploy in your Cloudflare account
 

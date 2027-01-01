@@ -1,4 +1,8 @@
 (() => {
+  if(location.hostname.endsWith('.github.io') && !new URLSearchParams(location.search).has('direct')){
+    location.replace('https://stride-virtual-support.stridevirtualsupport.workers.dev/discovery.html'+location.search+location.hash);
+    return;
+  }
   const form=document.querySelector('#discovery-form'), status=document.querySelector('#form-status'), actions=document.querySelector('#send-actions');
   if(!form) return;
   const selection=new URLSearchParams(location.search).get('program');
