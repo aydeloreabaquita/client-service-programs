@@ -154,18 +154,18 @@ Connect customer-facing lead capture to an internal system, document the process
 - **Month 5:** Pilot end-to-end workflows, test data and finalize SOPs.
 - **Month 6:** Refine, deploy, complete handover and prepare VA onboarding.
 
-## Optional trained General Virtual Assistant — $10/hour
+## Separate optional program — VA Placement & SOP Training
 
-After the agreed workflow is set up and accepted, you may hire a General VA through the service, subject to candidate availability and mutual approval. Aydelore personally handles initial workflow-specific training, supervised practice, checklist review and handover, so you do not have to train the VA from scratch.
+After the agreed workflow and SOPs are approved, you may choose to hire a Virtual Assistant through Stride Virtual Support, subject to candidate availability and mutual approval. Our team trains the approved VA using the SOPs, systems and quality standards we developed for your business, guides their practice, and prepares the handover so you don't have to train someone from scratch.
 
-| Weekly VA hours | Example cost over 4 weeks |
-|---|---:|
-| 10 hours | $400 |
-| 20 hours | $800 |
-| 30 hours | $1,200 |
-| 40 hours | $1,600 |
+- **Role alignment:** confirm responsibilities and VA fit.
+- **SOP training:** teach the documented workflows and tools.
+- **Guided practice:** review tasks and readiness before handover.
+- **Ongoing VA work:** coordinate agreed VA hours and billing.
 
-VA attendance and work are separately billed at the agreed $10/hour client service rate. Initial trainer time of up to 8 hours in the first two weeks carries no separate trainer fee for an approved VA engagement. The client supplies appropriate access, policies and approval. Ongoing management or additional training is separately scoped.
+This is a separate engagement, not included in the five workflow and system project fees. The business covers the VA's agreed hourly rate, billed through Stride Virtual Support. Training scope, hours, start date and billing terms are confirmed before the engagement begins. The client supplies appropriate access, policies and final approval.
+
+[Explore the VA program](https://aydeloreabaquita.github.io/client-service-programs/index.html#va)
 
 ## Let’s discuss your project
 
