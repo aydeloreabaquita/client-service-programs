@@ -1,6 +1,8 @@
-# Business Workflow & Automation Services
+# Stride Virtual Support
 
-**Aydelore Abaquita** · Operations support, automation, documentation & web solutions
+**Business operations, automation, documentation & web solutions**
+
+*Moving your business forward.*
 
 **[Visit the live services website](https://aydeloreabaquita.github.io/client-service-programs/) · [Explore all service programs](https://aydeloreabaquita.github.io/client-service-programs/programs.html)**
 
@@ -167,7 +169,7 @@ VA attendance and work are separately billed at the agreed $10/hour client servi
 
 ## Let’s discuss your project
 
-[Contact Aydelore Abaquita](https://aydeloreabaquita.github.io/contact.html) to discuss your current workflow, preferred program and requirements.
+[Contact our team](https://aydeloreabaquita.github.io/contact.html) to discuss your current workflow, preferred program and requirements.
 
 [Full service proposal](https://github.com/aydeloreabaquita/aydeloreabaquita.github.io/blob/client-services-proposal/client-services/README.md) · [Portfolio](https://aydeloreabaquita.github.io/)
 
