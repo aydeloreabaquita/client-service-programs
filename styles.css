@@ -10,3 +10,56 @@
 
 /* Palette refresh: antique gold provides the fine rules and premium accent. */
 .header{border-bottom-color:#C28D39}.hero-panel{box-shadow:12px 12px 0 #C28D39}.hero-panel .panel-content{border-color:#C28D39}.program-intro .intro-box{border-color:#C28D39}.summary strong,.program-no,.program h2,.deliverables h3{color:#710912}.va-card{border-color:#C28D39}.program-footer{background:#EFE5D2}.program-jump>a{border-top:3px solid #C28D39}.program-jump>a:hover{border-top-color:#710912}.hero-panel .kicker,.program-hero .kicker,.va-section .kicker{color:#C28D39}.program-hero .button.primary{color:#0D0D0D}.header nav a:not(.button):hover{color:#710912}.button.outline:hover{background:#E2C79C}@media(max-width:760px){.hero-panel{box-shadow:7px 7px 0 #C28D39}}
+
+/* Midnight Black theme: screen-only to retain the existing print-friendly program sheets. */
+@media screen {
+  :root { color-scheme:dark; --dark-surface:#181411; --dark-panel:#211A16; --dark-border:#594632; --dark-muted:#CABBAB; }
+  html,body { background:#0D0D0D; color:#EFE5D2; }
+  a:focus-visible { outline-color:#C28D39; }
+  .skip { background:#EFE5D2; color:#0D0D0D; }
+  .header,.footer { background:#0D0D0D; border-color:#594632; }
+  .identity small,.footer-inner { color:var(--dark-muted); }
+  .monogram { background:#710912; border-color:#C28D39; color:#EFE5D2; }
+  .header nav { color:#EFE5D2; }
+  .header nav a[aria-current=page]:after { background:#C28D39; }
+  .header nav a:not(.button):hover { color:#C28D39; }
+  .nav-cta,.dark { background:#710912; border-color:#9B3B3D; }
+  .nav-cta:hover,.dark:hover { background:#8A1925; border-color:#C28D39; }
+  .outline { background:transparent; color:#EFE5D2; border-color:#C28D39; }
+  .outline:hover { background:#362822; color:#EFE5D2; }
+  .hero,.program-hero,.va-section { background:#0D0D0D; color:#EFE5D2; }
+  .hero h1 { color:#EFE5D2; }
+  .hero h1 em,.program-hero h1 em { color:#C28D39; }
+  .hero-copy,.program-hero p,.va-section p { color:var(--dark-muted); }
+  .kicker,.hero-panel .kicker,.program-hero .kicker,.va-section .kicker { color:#C28D39; }
+  .summary { border-top:1px solid var(--dark-border); border-bottom-color:var(--dark-border); }
+  .summary div { border-color:var(--dark-border); }
+  .summary strong,.approach-grid h3 { color:#C28D39; }
+  .summary span,.approach-grid p,.next p,.section-heading p:last-child { color:var(--dark-muted); }
+  .hero-panel { background:#362822; box-shadow:10px 10px 0 #710912; }
+  .panel-content { border-color:#C28D39; }
+  .process-list,.process-list>div { border-color:#806C50; }
+  .approach-grid article { background:var(--dark-surface); border-color:var(--dark-border); }
+  .va-section { border-top:1px solid var(--dark-border); border-bottom:1px solid var(--dark-border); }
+  .va-card,.intro-box { background:#362822; border-color:#C28D39; }
+  .program-hero { border-bottom:1px solid var(--dark-border); }
+  .program-jump>a { background:var(--dark-surface); border-color:var(--dark-border); border-top-color:#C28D39; color:#EFE5D2; }
+  .program-jump>a:hover { background:#362822; border-color:#C28D39; }
+  .program-jump>a>span:first-child,.program-jump>a>span:last-child { color:#C28D39; }
+  .program-jump small { color:var(--dark-muted); }
+  .program { color:#EFE5D2; background:var(--dark-surface); border-color:var(--dark-border); box-shadow:none; }
+  .program-heading { background:var(--dark-panel); border-bottom-color:var(--dark-border); }
+  .program-no,.price strong,.deliverables h3,.checks li:before,.timeline li b { color:#C28D39; }
+  .program h2 { color:#EFE5D2; }
+  .price { border-color:var(--dark-border); }
+  .outcome,.price span,.price small,.image-caption,.timeline li span,.catalog-note p { color:var(--dark-muted); }
+  .visual img { border-color:#C28D39; }
+  .image-caption a { color:#C28D39; }
+  .checks li,.timeline li { border-color:var(--dark-border); }
+  .program-footer { background:#362822; border-color:var(--dark-border); }
+  .program-footer>span { color:#E5D7C5; }
+  .program-footer b { color:#EFE5D2; }
+  .catalog-note { background:var(--dark-surface); border-color:var(--dark-border); }
+  .footer { border-top-color:var(--dark-border); }
+  @media(max-width:760px){ .hero-panel { box-shadow:6px 6px 0 #710912; } .summary div,.summary div:first-child{border-bottom-color:var(--dark-border)} .price{border-top-color:var(--dark-border)} }
+}
