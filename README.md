@@ -2,7 +2,7 @@
 
 **Aydelore Abaquita** · Operations support, automation, documentation & web solutions
 
-**[Open the live client-facing services catalog](https://aydeloreabaquita.github.io/client-service-programs/)**
+**[Visit the live services website](https://aydeloreabaquita.github.io/client-service-programs/) · [Explore all service programs](https://aydeloreabaquita.github.io/client-service-programs/programs.html)**
 
 [Portfolio](https://aydeloreabaquita.github.io/) · [Contact me](https://aydeloreabaquita.github.io/contact.html) · [Individual deliverable samples](https://github.com/aydeloreabaquita/business-workflow-visual-samples#readme)
 
@@ -15,10 +15,10 @@ I help founders and small businesses turn scattered, manual processes into organ
 | Program | Best for | Duration | Starting project fee |
 |---|---|---:|---:|
 | [01 — Workflow Foundation](#01-workflow-foundation) | Businesses that need repeatable processes before delegating. | 1 month | **$500** |
-| [02 — Smart Spreadsheet](#02-smart-spreadsheet) | Teams managing records, repetitive updates or follow-ups in spreadsheets. | 2 months | **$1,100** |
-| [03 — Website & Lead Workflow](#03-website-lead-workflow) | Service businesses that need a professional online presence and organized inquiries. | 2 months | **$1,450** |
-| [04 — Custom Operations System](#04-custom-operations-system) | Businesses that have outgrown manual tracking and need a focused internal application. | 3 months | **$2,500** |
-| [05 — Complete Business Operations Launch](#05-complete-operations-launch) | Founders who want a connected website, business system and delegation-ready operations. | 4 months | **$3,900** |
+| [02 — Smart Spreadsheet](#02-smart-spreadsheet) | Teams managing records, repetitive updates or follow-ups in spreadsheets. | 2 months | **$1,500** |
+| [03 — Website & Lead Workflow](#03-website-lead-workflow) | Service businesses that need a professional online presence and organized inquiries. | 2 months | **$2,000** |
+| [04 — Custom Operations System](#04-custom-operations-system) | Businesses that have outgrown manual tracking and need a focused internal application. | 4 months | **$4,000** |
+| [05 — Complete Business Operations Launch](#05-complete-operations-launch) | Founders who want a connected website, business system and delegation-ready operations. | 6 months | **$6,000** |
 
 All prices are starting fixed project fees in USD, not monthly recurring fees. Each project is confirmed through an agreed statement of work. Third-party hosting, subscriptions, integrations, major changes and ongoing VA hours are separate unless included in the written quote.
 
@@ -53,7 +53,7 @@ Turn one recurring business workflow into instructions a team member can follow 
 
 ### 02 — Smart Spreadsheet
 
-**2 months · From $1,100 USD**
+**2 months · From $1,500 USD**
 
 Turn manual tracking into an organized Google Sheets workflow with automatic updates and a useful reporting view.
 
@@ -77,7 +77,7 @@ Turn manual tracking into an organized Google Sheets workflow with automatic upd
 
 ### 03 — Website & Lead Workflow
 
-**2 months · From $1,450 USD**
+**2 months · From $2,000 USD**
 
 Give prospective customers a place to discover your service and submit an inquiry, then convert inquiries into an actionable lead queue.
 
@@ -101,7 +101,7 @@ Give prospective customers a place to discover your service and submit an inquir
 
 ### 04 — Custom Operations System
 
-**3 months · From $2,500 USD**
+**4 months · From $4,000 USD**
 
 Give your team a purpose-built workspace for agreed daily operations, tasks and records.
 
@@ -119,14 +119,15 @@ Give your team a purpose-built workspace for agreed daily operations, tasks and 
 **Program timeline:**
 
 - **Month 1:** Define requirements, process maps and wireframes.
-- **Month 2:** Implement agreed modules, data and workflow rules.
-- **Month 3:** Test, finalize documentation, deploy with assistance and hand over.
+- **Month 2:** Establish the data model and build the first working module.
+- **Month 3:** Complete the agreed modules, dashboard and workflow rules.
+- **Month 4:** Validate with sample records, finalize SOPs, deploy with assistance and hand over.
 
 <a name="05-complete-operations-launch"></a>
 
 ### 05 — Complete Business Operations Launch
 
-**4 months · From $3,900 USD**
+**6 months · From $6,000 USD**
 
 Connect customer-facing lead capture to an internal system, document the processes, and prepare the workflow for a trained Virtual Assistant.
 
@@ -145,9 +146,11 @@ Connect customer-facing lead capture to an internal system, document the process
 **Program timeline:**
 
 - **Month 1:** Audit operations, establish scope and document requirements.
-- **Month 2:** Build the landing page and initial internal modules.
-- **Month 3:** Complete modules, connections and SOPs; test end-to-end.
-- **Month 4:** Pilot, refine, deploy, complete handover and prepare VA onboarding.
+- **Month 2:** Design and build the responsive landing website.
+- **Month 3:** Design the internal system and develop the first core module.
+- **Month 4:** Build remaining modules, connect lead capture and configure agreed rules.
+- **Month 5:** Pilot end-to-end workflows, test data and finalize SOPs.
+- **Month 6:** Refine, deploy, complete handover and prepare VA onboarding.
 
 ## Optional trained General Virtual Assistant — $10/hour
 
@@ -168,4 +171,4 @@ VA attendance and work are separately billed at the agreed $10/hour client servi
 
 [Full service proposal](https://github.com/aydeloreabaquita/aydeloreabaquita.github.io/blob/client-services-proposal/client-services/README.md) · [Portfolio](https://aydeloreabaquita.github.io/)
 
-If opening this repository locally, open **index.html** to see the client-facing web showcase. The GitHub README also contains the complete sample catalog.
+If opening this repository locally, open **index.html** for the landing page and **programs.html** for the separate program catalog. The GitHub README also contains the five sample images and program scopes.
