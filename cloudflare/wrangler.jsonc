@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "stride-virtual-support",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none"
+  },
+  "build": { "command": "node build.mjs" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "stride-operations", "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID", "migrations_dir": "migrations" }
+  ],
+  "vars": {
+    "ACCESS_TEAM_URL": "https://REPLACE_WITH_YOUR_TEAM.cloudflareaccess.com",
+    "ACCESS_AUD": "REPLACE_WITH_ACCESS_APPLICATION_AUD",
+    "TEAM_EMAILS": "stridevirtualsupport@gmail.com",
+    "TURNSTILE_SITE_KEY": "REPLACE_WITH_TURNSTILE_SITE_KEY"
+  }
+}

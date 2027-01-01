@@ -242,3 +242,7 @@ One consolidated revision round per weekly batch is included. The client provide
 [Full service proposal](https://github.com/aydeloreabaquita/aydeloreabaquita.github.io/blob/client-services-proposal/client-services/README.md) · [Portfolio](https://aydeloreabaquita.github.io/)
 
 If opening this repository locally, open **index.html** for the landing page, **about.html** for the separate About Us page, and **programs.html** for the separate program catalog. The GitHub README also contains the five sample images and program scopes.
+
+
+## Discovery requests and internal team operations
+The public navigation is simplified to Services, Programs, About Us and Request a Discovery Call. The discovery form on GitHub Pages prepares an email or WhatsApp message; the visitor must send it in their messaging app. The separate Cloudflare Worker implementation includes a D1-backed inquiry inbox, client pipeline, deliverables, due-date reminders and shared access for Stride's founders. See [Cloudflare deployment instructions](cloudflare/README.md). The tracker is not public and requires Cloudflare Access configuration and the authorized team login. Do not commit real client records or secrets.

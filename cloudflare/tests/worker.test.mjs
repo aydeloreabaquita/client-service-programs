@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import worker from '../src/index.mjs';
+const sql=new DatabaseSync(':memory:');sql.exec(readFileSync(new URL('../migrations/0001_initial.sql',import.meta.url),'utf8'));
+const DB={prepare(q){let args=[];const st=sql.prepare(q);return {bind(...a){args=a;return this;},async run(){const r=st.run(...args);return {meta:{changes:Number(r.changes)}};},async first(){return st.get(...args);},async all(){return {results:st.all(...args)};}};},async batch(stmts){return Promise.all(stmts.map(s=>s.all()));}};
+const host='https://stride-test.example';
+const team='https://example-team.cloudflareaccess.com',email='stridevirtualsupport@gmail.com',aud='fake-audience';
+const kp=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const jwk={...await crypto.subtle.exportKey('jwk',kp.publicKey),kid:'test-key'};
+const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+async function jwt(claims={}){
+ const now=Math.floor(Date.now()/1000),bits=b64({alg:'RS256',kid:jwk.kid})+'.'+b64({iss:team,aud:[aud],email,iat:now,exp:now+600,type:'app',...claims});
+ return bits+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',kp.privateKey,new TextEncoder().encode(bits))).toString('base64url');
+}
+const good=await jwt();
+globalThis.fetch=async (url,opts)=>{
+ if(url===team+'/cdn-cgi/access/certs')return Response.json({keys:[jwk]});
+ if(url==='https://challenges.cloudflare.com/turnstile/v0/siteverify')return Response.json({success:opts.body.get('response')==='pass',hostname:'stride-test.example'});
+ throw Error('Unexpected external HTTP request');
+};
+const env={DB,ACCESS_TEAM_URL:team,ACCESS_AUD:aud,TEAM_EMAILS:email,TURNSTILE_SITE_KEY:'sitekey',TURNSTILE_SECRET:'secret',ASSETS:{fetch:()=>new Response('static')}};
+const req=(path,{method='GET',auth=null,data,origin=host}={})=>worker.fetch(new Request(host+path,{method,headers:{...(auth?{'Cf-Access-Jwt-Assertion':auth}:{}),...(data!==undefined?{'Content-Type':'application/json',Origin:origin}:{})},...(data!==undefined?{body:JSON.stringify(data)}:{})}),env);
+const inquiry={business:'Fictional Demo Company',contact:'Demo Contact',email:'demo@example.test',phone:'+63 999 000 0000',program:'Workflow Foundation',description:'Demo business',request:'Demo SOPs',consent:'on',turnstileToken:'pass'};
+test('public config, invalid submissions, auth isolation, inquiry and task lifecycle',async()=>{
+ assert.equal((await req('/')).status,200);
+ assert.equal((await req('/workspace/')).status,401);
+ assert.equal((await req('/workspace/portal.js')).status,401);
+ assert.equal((await req('/api/team/bootstrap')).status,401);
+ assert.equal((await req('/api/team/bootstrap',{auth:await jwt({aud:['wrong']})})).status,401);
+ assert.equal((await req('/api/team/bootstrap',{auth:await jwt({email:'other@example.test'})})).status,401);
+ assert.equal((await req('/api/team/bootstrap',{auth:await jwt({exp:1})})).status,401);
+ assert.equal((await req('/api/team/bootstrap',{auth:good.slice(0,-2)+'AA'})).status,401);
+ assert.equal((await req('/workspace/',{auth:good})).headers.get('Cache-Control'),'private, no-store');
+ assert.equal((await req('/api/config')).status,200);
+ assert.equal((await req('/api/inquiries',{method:'POST',data:inquiry,origin:'https://other.example'})).status,403);
+ assert.equal((await req('/api/inquiries',{method:'POST',data:{...inquiry,turnstileToken:'fail'}})).status,403);
+ assert.equal((await req('/api/inquiries',{method:'POST',data:{...inquiry,consent:''}})).status,400);
+ assert.equal((await req('/api/inquiries',{method:'POST',data:{...inquiry,email:'invalid'}})).status,400);
+ const r=await req('/api/inquiries',{method:'POST',data:inquiry});assert.equal(r.status,201);assert.match((await r.json()).reference,/^[A-F0-9]{8}$/);
+ let b=await (await req('/api/team/bootstrap',{auth:good})).json();assert.equal(b.leads.length,1);assert.equal(b.leads[0].status,'New');assert.equal(b.identity.name,'Stride team');
+ const lead=b.leads[0];assert.equal(lead.phone,inquiry.phone);assert.equal(lead.consent,1);
+ let p=await req('/api/team/leads/'+lead.id,{method:'PATCH',auth:good,data:{...lead,owner:'Jayson Alcayde',status:'Discovery booked'}});assert.equal(p.status,200);
+ const task={lead_id:lead.id,title:'Discovery meeting',kind:'Discovery call',due_date:'2027-01-03',owner:'Aydelore Abaquita',status:'Open',notes:''};
+ assert.equal((await req('/api/team/tasks',{method:'POST',auth:good,data:{...task,due_date:'2027-02-31'}})).status,400);
+ const t=await req('/api/team/tasks',{method:'POST',auth:good,data:task});assert.equal(t.status,201);
+ const tid=(await t.json()).id;
+ assert.equal((await req('/api/team/tasks/'+tid,{method:'PATCH',auth:good,data:{...task,status:'Done'}})).status,200);
+ b=await (await req('/api/team/bootstrap',{auth:good})).json();assert.equal(b.tasks[0].status,'Done');assert.equal(b.leads[0].owner,'Jayson Alcayde');
+ assert.equal((await req('/api/team/leads/'+lead.id,{method:'DELETE',auth:good,data:{}})).status,200);
+ b=await (await req('/api/team/bootstrap',{auth:good})).json();assert.equal(b.leads.length,0);assert.equal(b.tasks.length,0);
+});
