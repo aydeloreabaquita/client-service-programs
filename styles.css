@@ -41,3 +41,16 @@
 body.sample-dialog-open{overflow:hidden}
 @media(max-width:600px){.sample-dialog-content{padding:9px 10px 10px}.sample-dialog-toolbar{margin-bottom:8px}.sample-dialog-close{width:36px;height:36px}.image-caption .image-pill{margin-top:4px}}
 @media print{.sample-dialog{display:none!important}}
+
+/* Required live customer validation phase */
+.pilot-note{margin-bottom:35px;background:#e9f4f4;border-color:#c8dedf;scroll-margin-top:22px}
+.pilot-note-head{display:flex;justify-content:space-between;align-items:center;gap:22px;margin-bottom:15px}
+.pilot-note-head h2,.pilot-note-head h3{margin:5px 0 10px}
+.pilot-note-head p:last-child{margin-bottom:0}
+.pilot-fee{flex:0 0 190px;text-align:right;border-left:1px solid #c2d9da;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.pilot-fee strong{color:var(--teal-dark);font-size:25px;line-height:1.1}.pilot-fee span{font-size:12px;color:var(--muted)}
+.pilot-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.pilot-steps>div{background:#fff;border:1px solid var(--line);border-radius:7px;padding:13px 14px}.pilot-steps strong{color:var(--teal-dark);display:block;font-size:13px;margin-bottom:6px}.pilot-steps p{font-size:13px;margin:0;line-height:1.5}
+.pilot-note .pilot-condition{font-size:12px;line-height:1.5;margin:0}.price .fee-breakdown{font-size:11px;line-height:1.4;max-width:180px}.pilot-milestone{background:var(--soft);padding:10px 5px!important;border-radius:5px}.home-pilot{margin-top:0;margin-bottom:35px}.home-pilot .pilot-note{margin-bottom:0}.home-pilot .pilot-note-head{margin:0}.home-pilot .button{flex-shrink:0}
+@media(max-width:850px){.pilot-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.pilot-note{padding:18px}.pilot-note-head{flex-direction:column;align-items:flex-start;gap:12px}.pilot-fee{flex:auto;text-align:left;border-left:0;padding-left:0}.pilot-steps{grid-template-columns:1fr}.home-pilot .button{width:100%}.price .fee-breakdown{max-width:none}}

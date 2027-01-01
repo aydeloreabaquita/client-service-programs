@@ -16,13 +16,17 @@ We help founders and small businesses turn scattered, manual processes into orga
 
 | Program | Best for | Duration | Starting project fee |
 |---|---|---:|---:|
-| [01 — Workflow Foundation](#01-workflow-foundation) | Businesses that need repeatable processes before delegating. | 1 month | **$500** |
-| [02 — Smart Spreadsheet](#02-smart-spreadsheet) | Teams managing records, repetitive updates or follow-ups in spreadsheets. | 2 months | **$1,500** |
-| [03 — Website & Lead Workflow](#03-website-lead-workflow) | Service businesses that need a professional online presence and organized inquiries. | 2 months | **$2,000** |
-| [04 — Custom Operations System](#04-custom-operations-system) | Businesses that have outgrown manual tracking and need a focused internal application. | 4 months | **$4,000** |
-| [05 — Complete Business Operations Launch](#05-complete-operations-launch) | Founders who want a connected website, business system and delegation-ready operations. | 6 months | **$6,000** |
+| [01 — Workflow Foundation](#01-workflow-foundation) | Businesses that need repeatable processes before delegating. | 2 months | **$1,000** |
+| [02 — Smart Spreadsheet](#02-smart-spreadsheet) | Teams managing records, repetitive updates or follow-ups in spreadsheets. | 3 months | **$2,000** |
+| [03 — Website & Lead Workflow](#03-website-lead-workflow) | Service businesses that need a professional online presence and organized inquiries. | 3 months | **$2,500** |
+| [04 — Custom Operations System](#04-custom-operations-system) | Businesses that have outgrown manual tracking and need a focused internal application. | 5 months | **$4,500** |
+| [05 — Complete Business Operations Launch](#05-complete-operations-launch) | Founders who want a connected website, business system and delegation-ready operations. | 7 months | **$6,500** |
 
-All prices are starting fixed project fees in USD, not monthly recurring fees. Each project is confirmed through an agreed statement of work. Third-party hosting, subscriptions, integrations, major changes and ongoing VA hours are separate unless included in the written quote.
+All prices are starting fixed project fees in USD, including a separately itemized $500 one-month live customer test run, not monthly recurring fees. Each project is confirmed through an agreed statement of work. Third-party hosting, subscriptions, integrations, major changes and ongoing VA hours are separate unless included in the written quote.
+
+## Included one-month live customer test run — $500 USD
+
+After the implementation and initial sample-data testing, each core workflow program includes one additional month of controlled live operation. We agree on the scope, approvals, access, customer safeguards and success criteria, monitor actual customer activity, record exceptions and escalations, correct in-scope issues, update SOPs and checklists, simulate agreed missing scenarios, and deliver a final review and handover. Client provides real activity, lawful access and timely approvals. Rare scenarios or low volume may limit what is observed; untested cases are documented. New features, unlimited revisions and ongoing VA labor are separate. The $500 is included in the published combined starting totals.
 
 ## Program sample layouts
 
@@ -32,7 +36,7 @@ All examples use Harbor & Pine Home Services, a fictional business. Mockups are 
 
 ### 01 — Workflow Foundation
 
-**1 month · From $500 USD**
+**2 months · From $1,000 USD ($500 implementation + $500 live test run)**
 
 Turn one recurring business workflow into instructions a team member can follow consistently.
 
@@ -49,13 +53,14 @@ Turn one recurring business workflow into instructions a team member can follow 
 
 **Program timeline:**
 
-- **Month 1:** Discover the workflow, document the process, validate and hand over.
+- **Month 1:** Discover and document the workflow; validate a sample task and prepare the pilot.
+- **Month 2 — Live customer test run:** Monitor approved real scenarios, address in-scope gaps, refine SOPs and complete final handover.
 
 <a name="02-smart-spreadsheet"></a>
 
 ### 02 — Smart Spreadsheet
 
-**2 months · From $1,500 USD**
+**3 months · From $2,000 USD ($1,500 implementation + $500 live test run)**
 
 Turn manual tracking into an organized Google Sheets workflow with automatic updates and a useful reporting view.
 
@@ -73,13 +78,14 @@ Turn manual tracking into an organized Google Sheets workflow with automatic upd
 **Program timeline:**
 
 - **Month 1:** Review current records, write SOPs and design the workbook.
-- **Month 2:** Build sheet and rules, test sample data, refine and hand over.
+- **Month 2:** Build the sheet and rules, test sample data, refine and prepare for live use.
+- **Month 3 — Live customer test run:** Monitor approved real scenarios, address in-scope gaps, refine SOPs and complete final handover.
 
 <a name="03-website-lead-workflow"></a>
 
 ### 03 — Website & Lead Workflow
 
-**2 months · From $2,000 USD**
+**3 months · From $2,500 USD ($2,000 implementation + $500 live test run)**
 
 Give prospective customers a place to discover your service and submit an inquiry, then convert inquiries into an actionable lead queue.
 
@@ -97,13 +103,14 @@ Give prospective customers a place to discover your service and submit an inquir
 **Program timeline:**
 
 - **Month 1:** Define the offer and audience, map lead handling and design the page.
-- **Month 2:** Build the page, connect the lead workflow, test and hand over.
+- **Month 2:** Build the page, connect the lead workflow, test and prepare the approved launch.
+- **Month 3 — Live customer test run:** Monitor approved real scenarios, address in-scope gaps, refine SOPs and complete final handover.
 
 <a name="04-custom-operations-system"></a>
 
 ### 04 — Custom Operations System
 
-**4 months · From $4,000 USD**
+**5 months · From $4,500 USD ($4,000 implementation + $500 live test run)**
 
 Give your team a purpose-built workspace for agreed daily operations, tasks and records.
 
@@ -123,13 +130,14 @@ Give your team a purpose-built workspace for agreed daily operations, tasks and 
 - **Month 1:** Define requirements, process maps and wireframes.
 - **Month 2:** Establish the data model and build the first working module.
 - **Month 3:** Complete the agreed modules, dashboard and workflow rules.
-- **Month 4:** Validate with sample records, finalize SOPs, deploy with assistance and hand over.
+- **Month 4:** Validate sample records, prepare draft SOPs, assist deployment and obtain pilot approval.
+- **Month 5 — Live customer test run:** Monitor approved real scenarios, address in-scope gaps, refine SOPs and complete final handover.
 
 <a name="05-complete-operations-launch"></a>
 
 ### 05 — Complete Business Operations Launch
 
-**6 months · From $6,000 USD**
+**7 months · From $6,500 USD ($6,000 implementation + $500 live test run)**
 
 Connect customer-facing lead capture to an internal system, document the processes, and prepare the workflow for a trained Virtual Assistant.
 
@@ -151,12 +159,13 @@ Connect customer-facing lead capture to an internal system, document the process
 - **Month 2:** Design and build the responsive landing website.
 - **Month 3:** Design the internal system and develop the first core module.
 - **Month 4:** Build remaining modules, connect lead capture and configure agreed rules.
-- **Month 5:** Pilot end-to-end workflows, test data and finalize SOPs.
-- **Month 6:** Refine, deploy, complete handover and prepare VA onboarding.
+- **Month 5:** Test end-to-end workflows with sample data and draft SOPs.
+- **Month 6:** Refine and deploy with assistance; prepare draft handover and VA onboarding plan.
+- **Month 7 — Live customer test run:** Monitor approved real scenarios, address in-scope gaps, refine SOPs and complete final handover.
 
 ## Separate optional program — VA Placement & SOP Training
 
-After the agreed workflow and SOPs are approved, you may choose to hire a Virtual Assistant through Stride Virtual Support, subject to candidate availability and mutual approval. Our team trains the approved VA using the SOPs, systems and quality standards we developed for your business, guides their practice, and prepares the handover so you don't have to train someone from scratch.
+After the live test run and final SOP approval, you may choose to hire a Virtual Assistant through Stride Virtual Support, subject to candidate availability and mutual approval. Our team trains the approved VA using the SOPs, systems and quality standards we developed for your business, guides their practice, and prepares the handover so you don't have to train someone from scratch.
 
 - **Role alignment:** confirm responsibilities and VA fit.
 - **SOP training:** teach the documented workflows and tools.
