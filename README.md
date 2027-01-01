@@ -227,7 +227,7 @@ One consolidated revision round per weekly batch is included. The client provide
 
 [Contact our team](https://aydeloreabaquita.github.io/client-service-programs/index.html#contact) to discuss your current workflow, preferred program and requirements.
 
-- **WhatsApp:** Coming soon. Please email us for now.
+- **WhatsApp:** [+63 993 575 1124](https://wa.me/639935751124)
 - **Email:** [stridevirtualsupport@gmail.com](mailto:stridevirtualsupport@gmail.com)
 
 [Full service proposal](https://github.com/aydeloreabaquita/aydeloreabaquita.github.io/blob/client-services-proposal/client-services/README.md) · [Portfolio](https://aydeloreabaquita.github.io/)
