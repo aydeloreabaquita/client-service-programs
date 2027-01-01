@@ -4,11 +4,11 @@
 
 **[Visit the live services website](https://aydeloreabaquita.github.io/client-service-programs/) · [Explore all service programs](https://aydeloreabaquita.github.io/client-service-programs/programs.html)**
 
-[Portfolio](https://aydeloreabaquita.github.io/) · [Contact me](https://aydeloreabaquita.github.io/contact.html) · [Individual deliverable samples](https://github.com/aydeloreabaquita/business-workflow-visual-samples#readme)
+[Portfolio](https://aydeloreabaquita.github.io/) · [Contact us](https://aydeloreabaquita.github.io/contact.html) · [Individual deliverable samples](https://github.com/aydeloreabaquita/business-workflow-visual-samples#readme)
 
 > Build your workflow. Automate repetitive work. Delegate with confidence.
 
-I help founders and small businesses turn scattered, manual processes into organized workflows, practical digital tools and systems that a trained Virtual Assistant can operate.
+We help founders and small businesses turn scattered, manual processes into organized workflows, practical digital tools and systems that a trained Virtual Assistant can operate.
 
 ## Choose a program
 
@@ -154,7 +154,7 @@ Connect customer-facing lead capture to an internal system, document the process
 
 ## Optional trained General Virtual Assistant — $10/hour
 
-After the agreed workflow is set up and accepted, you may hire a General VA through the service, subject to candidate availability and mutual approval. I personally handle initial workflow-specific training, supervised practice, checklist review and handover, so you do not have to train the VA from scratch.
+After the agreed workflow is set up and accepted, you may hire a General VA through the service, subject to candidate availability and mutual approval. Aydelore personally handles initial workflow-specific training, supervised practice, checklist review and handover, so you do not have to train the VA from scratch.
 
 | Weekly VA hours | Example cost over 4 weeks |
 |---|---:|
