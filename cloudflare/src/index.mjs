@@ -64,6 +64,78 @@ async function insertLead(env,d,source,consent,owner='Unassigned',status='New',n
   const lead=leadFields(d), key=id(), created=time();
   await env.DB.prepare('INSERT INTO leads (id,business,contact,email,phone,program,description,request,status,owner,notes,source,consent,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(key,lead.business,lead.contact,lead.email,lead.phone,lead.program,lead.description,lead.request,status,owner,notes,source,consent,created,created).run();return key;
 }
+// Dedicated least-privilege credential for the business-owned Sheets sync.
+// Never accept this credential for the normal team API or workspace.
+async function syncAuthorized(request,env){
+  const secret=env.SHEETS_SYNC_TOKEN;
+  const auth=request.headers.get('Authorization')||'';
+  if(typeof secret!=='string'||secret.length<32||!auth.startsWith('Bearer ')||auth.length>256)return false;
+  const hash=async value=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));
+  const [actual,expected]=await Promise.all([hash(auth.slice(7)),hash(secret)]);
+  let diff=0;for(let i=0;i<expected.length;i++)diff|=actual[i]^expected[i];return diff===0;
+}
+async function sheetsSnapshot(request,env){
+  if(request.method!=='GET')return fail('Method not allowed.',405);
+  if(!(await syncAuthorized(request,env)))return fail('Not authorized.',401);
+  if(!env.DB)return fail('Database is not configured.',503);
+  const [leads,tasks]=await env.DB.batch([
+    env.DB.prepare('SELECT id,business,contact,email,phone,program,description,request,status,owner,notes,source,consent,created_at,updated_at FROM leads ORDER BY created_at DESC'),
+    env.DB.prepare('SELECT id,lead_id,title,kind,due_date,owner,status,notes,created_at,updated_at FROM tasks ORDER BY due_date,created_at')
+  ]);
+  return reply({version:1,generated_at:time(),leads:leads.results,tasks:tasks.results});
+}
+const SESSION_COOKIE='__Host-stride_session';
+const SESSION_SECONDS=8*60*60;
+const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),v=>v.toString(16).padStart(2,'0')).join('');
+function passwordEnabled(env){return available(env)&&typeof env.PORTAL_PASSWORD==='string'&&env.PORTAL_PASSWORD.length>=20&&env.PORTAL_PASSWORD.length<=256;}
+function teamEmail(env){return (env.TEAM_EMAILS||'').trim().toLowerCase()==='stridevirtualsupport@gmail.com'?'stridevirtualsupport@gmail.com':null;}
+function cookieToken(req){const found=(req.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(SESSION_COOKIE+'='));const token=found?.slice(SESSION_COOKIE.length+1)||'';return /^[a-f0-9]{64}$/.test(token)?token:null;}
+function sessionCookie(token,maxAge){return SESSION_COOKIE+'='+token+'; Path=/; Max-Age='+maxAge+'; Secure; HttpOnly; SameSite=Strict';}
+function cookieReply(data,token,maxAge,status=200){return new Response(JSON.stringify(data),{status,headers:{...JSON_HEADERS,'Set-Cookie':sessionCookie(token,maxAge)}});}
+async function credentialTag(env){return digest('Stride credential v1:'+env.PORTAL_PASSWORD);}
+async function sessionIdentity(req,env){
+  if(!passwordEnabled(env)||!teamEmail(env))return null;
+  const token=cookieToken(req);if(!token)return null;
+  const row=await env.DB.prepare('SELECT expires_at,credential_tag FROM portal_sessions WHERE token_hash=?').bind(await digest(token)).first();
+  if(!row||row.expires_at<=Math.floor(Date.now()/1000)||row.credential_tag!==await credentialTag(env))return null;
+  return {email:teamEmail(env),name:'Stride team',mode:'password'};
+}
+async function ensureAuthTables(env){
+  // Idempotent setup for existing D1 deployments. No customer records are changed.
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS portal_sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL, credential_tag TEXT NOT NULL)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS portal_login_attempts (bucket TEXT PRIMARY KEY, n INTEGER NOT NULL, expires_at INTEGER NOT NULL)').run();
+}
+async function incrementAttempt(env,bucket,expiry){
+  const r=await env.DB.prepare('INSERT INTO portal_login_attempts(bucket,n,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET n=n+1 RETURNING n').bind(bucket,expiry).first();
+  return r.n;
+}
+async function passwordLogin(req,env){
+  if(!requireOrigin(req))return fail('Invalid request origin.',403);
+  if(!passwordEnabled(env)||!teamEmail(env))return fail('Dashboard login is not yet configured.',503);
+  const d=await body(req);
+  if(typeof d.email!=='string'||typeof d.password!=='string'||d.email.length>160||d.password.length>256)return fail('Invalid email or password.',401);
+  if(!(await turnstileCheck(d.turnstileToken,env,req)))return fail('Security verification expired or failed. Please try again.',403);
+  await ensureAuthTables(env);
+  const now=Math.floor(Date.now()/1000),windowId=Math.floor(now/900),expiry=(windowId+1)*900;
+  const ip=await digest(env.PORTAL_PASSWORD+'|'+(req.headers.get('CF-Connecting-IP')||'unknown'));
+  const n=await incrementAttempt(env,'ip:'+ip+':'+windowId,expiry);
+  if(n>6)return fail('Too many attempts. Please try again in 15 minutes.',429);
+  const g=await incrementAttempt(env,'team:'+windowId,expiry);
+  if(g>30)return fail('Too many attempts. Please try again in 15 minutes.',429);
+  const [a,b]=await Promise.all([digest(d.password),digest(env.PORTAL_PASSWORD)]);
+  let mismatch=0;for(let i=0;i<a.length;i++)mismatch|=a.charCodeAt(i)^b.charCodeAt(i);
+  if(mismatch||d.email.trim().toLowerCase()!==teamEmail(env))return fail('Invalid email or password.',401);
+  const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+  await env.DB.prepare('DELETE FROM portal_sessions WHERE expires_at<=? OR credential_tag<>?').bind(now,await credentialTag(env)).run();
+  await env.DB.prepare('DELETE FROM portal_login_attempts WHERE expires_at<=?').bind(now).run();
+  await env.DB.prepare('INSERT INTO portal_sessions(token_hash,expires_at,credential_tag) VALUES(?,?,?)').bind(await digest(token),now+SESSION_SECONDS,await credentialTag(env)).run();
+  return cookieReply({ok:true},token,SESSION_SECONDS);
+}
+async function passwordLogout(req,env){
+  if(!requireOrigin(req))return fail('Invalid request origin.',403);
+  const token=cookieToken(req);if(token&&passwordEnabled(env)){await ensureAuthTables(env);await env.DB.prepare('DELETE FROM portal_sessions WHERE token_hash=?').bind(await digest(token)).run();}
+  return cookieReply({ok:true},'',0);
+}
 async function privateApi(request,env,identity,path){
   if(!env.DB)return fail('Database is not configured.',503);
   const method=request.method;
@@ -97,14 +169,20 @@ async function privateApi(request,env,identity,path){
   if(taskMatch&&method==='DELETE'){const r=await env.DB.prepare('DELETE FROM tasks WHERE id=?').bind(taskMatch[1]).run();return r.meta.changes?reply({ok:true}):fail('Task not found.',404);}
   return fail('Not found.',404);
 }
-function privateAsset(response){
+function privateAsset(response,login=false){
  const headers=new Headers(response.headers);headers.set('Cache-Control','private, no-store');headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','no-referrer');headers.set('X-Frame-Options','DENY');headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+ if(login)headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
  return new Response(response.body,{status:response.status,headers});
 }
 export default {async fetch(request,env){
  const url=new URL(request.url),path=url.pathname,method=request.method;
  if(/%[0-9a-f]{2}/i.test(path))return fail('Not found.',404);
  try{
+  if(path==='/api/integrations/sheets')return await sheetsSnapshot(request,env);
+  if(path==='/api/login/config'&&method==='GET')return reply({enabled:passwordEnabled(env)&&!!teamEmail(env),sitekey:passwordEnabled(env)?env.TURNSTILE_SITE_KEY:''});
+  if(path==='/api/login'&&method==='POST')return await passwordLogin(request,env);
+  if(path==='/api/logout'&&method==='POST')return await passwordLogout(request,env);
+  if(['/workspace/login.html','/workspace/login.js','/workspace/login.css'].includes(path)&&['GET','HEAD'].includes(method))return privateAsset(await env.ASSETS.fetch(request),true);
   if(path==='/api/config'&&method==='GET')return reply({accepting:available(env),sitekey:available(env)?env.TURNSTILE_SITE_KEY:''});
   if(path==='/api/inquiries'&&method==='POST'){
     if(!available(env))return fail('Website messaging is not configured. Please use email or WhatsApp.',503);
@@ -117,8 +195,12 @@ export default {async fetch(request,env){
     return reply({reference:key.slice(0,8).toUpperCase()},201);
   }
   if(path==='/workspace'||path.startsWith('/workspace/')||path==='/api/team'||path.startsWith('/api/team/')){
-    const identity=await accessIdentity(request,env);
-    if(!identity)return path.startsWith('/api/')?fail('Sign in with an authorized Stride team account.',401):privateAsset(new Response('Private Stride workspace. Sign in with an authorized team account through Cloudflare Access.',{status:401,headers:{'Content-Type':'text/plain; charset=utf-8'}}));
+    const access=await accessIdentity(request,env);
+    const identity=access?{...access,mode:'access'}:await sessionIdentity(request,env);
+    if(!identity){
+      if(path==='/workspace'||path==='/workspace/')return passwordEnabled(env)?Response.redirect(url.origin+'/workspace/login.html',302):privateAsset(new Response('Private Stride workspace. Dashboard sign-in is not yet configured.',{status:401,headers:{'Content-Type':'text/plain; charset=utf-8'}}));
+      return fail('Sign in with an authorized Stride team account.',401);
+    }
     if(path.startsWith('/api/team'))return await privateApi(request,env,identity,path);
     if(!['GET','HEAD'].includes(method))return fail('Method not allowed.',405);
     if(path==='/workspace')return Response.redirect(url.origin+'/workspace/',302);

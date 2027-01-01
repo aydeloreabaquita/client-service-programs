@@ -23,6 +23,43 @@ globalThis.fetch=async (url,opts)=>{
 const env={DB,ACCESS_TEAM_URL:team,ACCESS_AUD:aud,TEAM_EMAILS:email,TURNSTILE_SITE_KEY:'sitekey',TURNSTILE_SECRET:'secret',ASSETS:{fetch:()=>new Response('static')}};
 const req=(path,{method='GET',auth=null,data,origin=host}={})=>worker.fetch(new Request(host+path,{method,headers:{...(auth?{'Cf-Access-Jwt-Assertion':auth}:{}),...(data!==undefined?{'Content-Type':'application/json',Origin:origin}:{})},...(data!==undefined?{body:JSON.stringify(data)}:{})}),env);
 const inquiry={business:'Fictional Demo Company',contact:'Demo Contact',email:'demo@example.test',phone:'+63 999 000 0000',program:'Workflow Foundation',description:'Demo business',request:'Demo SOPs',consent:'on',turnstileToken:'pass'};
+test('Sheets integration is scoped to a separate read-only secret',async()=>{
+ const secret='test-only-long-secret-with-sufficient-length-123456';
+ const get=(token,method='GET',path='/api/integrations/sheets',extra={})=>worker.fetch(new Request(host+path,{method,headers:token?{Authorization:'Bearer '+token}:{}}),{...env,...extra});
+ assert.equal((await get(secret)).status,401);
+ assert.equal((await get(null,'GET','/api/integrations/sheets',{SHEETS_SYNC_TOKEN:secret})).status,401);
+ assert.equal((await get('wrong','GET','/api/integrations/sheets',{SHEETS_SYNC_TOKEN:secret})).status,401);
+ assert.equal((await get(secret,'POST','/api/integrations/sheets',{SHEETS_SYNC_TOKEN:secret})).status,405);
+ assert.equal((await get(secret,'GET','/api/team/bootstrap',{SHEETS_SYNC_TOKEN:secret})).status,401);
+ const r=await get(secret,'GET','/api/integrations/sheets',{SHEETS_SYNC_TOKEN:secret});
+ assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');
+ const d=await r.json();assert.equal(d.version,1);assert.deepEqual(d.leads,[]);assert.deepEqual(d.tasks,[]);
+});
+test('dashboard login is protected, session is revocable, and secrets do not grant Sheets access',async()=>{
+ const password='test-only-strong-password-not-for-production';
+ const local={...env,PORTAL_PASSWORD:password};
+ const hit=(path,opts={})=>worker.fetch(new Request(host+path,opts),local);
+ const post=(data,extra={})=>hit('/api/login',{method:'POST',headers:{'Content-Type':'application/json',Origin:host,'CF-Connecting-IP':'192.0.2.1',...extra},body:JSON.stringify(data)});
+ assert.equal((await hit('/workspace/')).status,302);
+ assert.equal((await hit('/workspace/login.html')).status,200);
+ assert.equal((await hit('/workspace/portal.js')).status,401);
+ assert.equal((await post({email,password,turnstileToken:'pass'},{Origin:'https://evil.example'})).status,403);
+ assert.equal((await post({email,password,turnstileToken:'fail'})).status,403);
+ assert.equal((await post({email,password:'wrong',turnstileToken:'pass'})).status,401);
+ const login=await post({email,password,turnstileToken:'pass'});
+ assert.equal(login.status,200);
+ const setCookie=login.headers.get('Set-Cookie');assert.match(setCookie,/HttpOnly/);assert.match(setCookie,/Secure/);assert.match(setCookie,/SameSite=Strict/);
+ const cookie=setCookie.split(';')[0],headers={Cookie:cookie};
+ assert.equal((await hit('/workspace/',{headers})).status,200);
+ let b=await (await hit('/api/team/bootstrap',{headers})).json();assert.equal(b.identity.mode,'password');assert.equal(b.identity.email,email);
+ assert.equal((await hit('/api/integrations/sheets',{headers})).status,401);
+ assert.equal((await worker.fetch(new Request(host+'/api/team/bootstrap',{headers}),{...local,PORTAL_PASSWORD:'rotated-password-abcdef-123456'})).status,401);
+ assert.equal((await hit('/api/logout',{method:'POST',headers:{...headers,Origin:'https://evil.example'}})).status,403);
+ const logout=await hit('/api/logout',{method:'POST',headers:{...headers,Origin:host}});assert.equal(logout.status,200);assert.match(logout.headers.get('Set-Cookie'),/Max-Age=0/);
+ assert.equal((await hit('/api/team/bootstrap',{headers})).status,401);
+ for(let i=0;i<4;i++)assert.equal((await post({email,password:'wrong',turnstileToken:'pass'})).status,401);
+ assert.equal((await post({email,password,turnstileToken:'pass'})).status,429);
+});
 test('public config, invalid submissions, auth isolation, inquiry and task lifecycle',async()=>{
  assert.equal((await req('/')).status,200);
  assert.equal((await req('/workspace/')).status,401);

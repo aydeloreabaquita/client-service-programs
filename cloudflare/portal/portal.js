@@ -15,7 +15,7 @@ const badge=(s,cl='')=>'<span class="badge '+cl+'">'+E(s)+'</span>';
 const setMsg=(text,err=false,inside=false)=>{const n=$(inside?'#editor-message':'#message');n.textContent=text;n.classList.toggle('error',err);};
 async function api(path,method='GET',data){
  const r=await fetch(path,{method,credentials:'same-origin',headers:{Accept:'application/json',...(data===undefined?{}:{'Content-Type':'application/json'})},...(data===undefined?{}:{body:JSON.stringify(data)})});
- if(r.status===401)throw new Error('Your session has expired. Refresh and sign in through Cloudflare Access.');
+ if(r.status===401)throw new Error('Your session has expired. Refresh and sign in again.');
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'The request could not be completed.');return j;
 }
 const opt=(list,val,first)=> (first!==undefined?'<option value="">'+E(first)+'</option>':'')+list.map(x=>'<option'+(x===val?' selected':'')+'>'+E(x)+'</option>').join('');
@@ -91,6 +91,7 @@ document.addEventListener('click',e=>{
 });
 $('#create-lead').onclick=$('#lead-add').onclick=()=>openEditor('lead');
 $('#task-add').onclick=()=>openEditor('task');$('#refresh').onclick=load;
+$('#logout').onclick=async()=>{if(model.identity.mode==='access'){location.href='/cdn-cgi/access/logout';return;}try{await api('/api/logout','POST',{});location.replace('/workspace/login.html');}catch(e){setMsg(e.message,true);}};
 $('#close').onclick=$('#cancel').onclick=()=>$('#editor').close();
 for(const s of ['#lead-search','#lead-stage','#lead-owner'])$(s).addEventListener('input',renderLeads);
 for(const s of ['#task-search','#task-filter','#task-owner'])$(s).addEventListener('input',renderTasks);
