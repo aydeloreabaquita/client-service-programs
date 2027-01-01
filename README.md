@@ -6,7 +6,7 @@
 
 **[Visit the live services website](https://aydeloreabaquita.github.io/client-service-programs/) · [Explore all service programs](https://aydeloreabaquita.github.io/client-service-programs/programs.html)**
 
-[Portfolio](https://aydeloreabaquita.github.io/) · [Contact us](https://aydeloreabaquita.github.io/contact.html) · [Individual deliverable samples](https://github.com/aydeloreabaquita/business-workflow-visual-samples#readme)
+[Portfolio](https://aydeloreabaquita.github.io/) · [Contact us](https://aydeloreabaquita.github.io/client-service-programs/index.html#contact) · [Individual deliverable samples](https://github.com/aydeloreabaquita/business-workflow-visual-samples#readme)
 
 > Build your workflow. Automate repetitive work. Delegate with confidence.
 
@@ -169,7 +169,11 @@ This is a separate engagement, not included in the five workflow and system proj
 
 ## Let’s discuss your project
 
-[Contact our team](https://aydeloreabaquita.github.io/contact.html) to discuss your current workflow, preferred program and requirements.
+[Contact our team](https://aydeloreabaquita.github.io/client-service-programs/index.html#contact) to discuss your current workflow, preferred program and requirements.
+
+- **WhatsApp:** [+63 915 534 7831](https://wa.me/639155347831)
+- **WhatsApp:** [+63 967 433 0745](https://wa.me/639674330745)
+- **Email:** [stridevirtualsupport@gmail.com](mailto:stridevirtualsupport@gmail.com)
 
 [Full service proposal](https://github.com/aydeloreabaquita/aydeloreabaquita.github.io/blob/client-services-proposal/client-services/README.md) · [Portfolio](https://aydeloreabaquita.github.io/)
 
