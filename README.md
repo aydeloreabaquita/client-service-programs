@@ -167,6 +167,62 @@ This is a separate engagement, not included in the five workflow and system proj
 
 [Explore the VA program](https://aydeloreabaquita.github.io/client-service-programs/index.html#va)
 
+## Standalone creative freelance programs
+
+Weekly freelance support for short-form video editing, graphic design and combined content packages. These are independent of workflow implementation and VA placement. Engagement scope, capacity and terms are discussed privately.
+
+### Video editing
+
+**Video Essentials — 3 videos / week**
+
+- 3 short-form edits, up to 60 seconds each
+- Trimming, jump cuts, subtitles and basic transitions
+- Audio leveling and basic color adjustment
+- One platform-ready export per video
+
+**Video Growth — 5 videos / week**
+
+- 5 short-form edits, up to 60 seconds each
+- Everything in Video Essentials
+- Branded intro/outro and pacing for engaging openings
+- Cover frame selection and consistent series styling
+
+### Graphic design
+
+**Design Essentials — 3 graphics / week**
+
+- 3 static designs: social posts, stories, banners or thumbnails
+- Brand colors, typography and custom layouts
+- One agreed size per design
+- Ready-to-publish PNG or JPG files
+
+**Design Growth — 5 design deliverables / week**
+
+- 3 static social media designs
+- 1 carousel (up to 5 slides)
+- 1 promotional banner or video thumbnail
+- Consistent branding and ready-to-publish exports
+
+### Video + graphic design
+
+**Content Essentials — 3 videos + 3 graphics / week**
+
+- 3 short-form videos, up to 60 seconds each
+- 3 static graphic designs
+- Captions, basic edits and branded layouts
+- Coordinated style and platform-ready files
+
+**Content Growth — 5 videos + 5 design deliverables / week**
+
+- 5 short-form videos, up to 60 seconds each
+- 3 static designs + 1 carousel (up to 5 slides) + 1 banner or thumbnail
+- Branded edits, captions and consistent graphic styling
+- Weekly batch delivery of final export files
+
+One consolidated revision round per weekly batch is included. The client provides approved footage, copy, brand assets and permissions. Long-form edits, extra formats, source files, filming, paid assets and additional revisions can be scoped separately.
+
+[Explore creative freelance programs](https://aydeloreabaquita.github.io/client-service-programs/programs.html#creative)
+
 ## Let’s discuss your project
 
 [Contact our team](https://aydeloreabaquita.github.io/client-service-programs/index.html#contact) to discuss your current workflow, preferred program and requirements.
