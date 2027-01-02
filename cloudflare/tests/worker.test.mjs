@@ -20,7 +20,7 @@ globalThis.fetch=async (url,opts)=>{
  if(url==='https://challenges.cloudflare.com/turnstile/v0/siteverify')return Response.json({success:opts.body.get('response')==='pass',hostname:'stride-test.example'});
  throw Error('Unexpected external HTTP request');
 };
-const env={DB,ACCESS_TEAM_URL:team,ACCESS_AUD:aud,TEAM_EMAILS:email,TURNSTILE_SITE_KEY:'sitekey',TURNSTILE_SECRET:'secret',ASSETS:{fetch:()=>new Response('static')}};
+const env={DB,ACCESS_TEAM_URL:team,ACCESS_AUD:aud,TEAM_EMAILS:email+',partner@example.test',TURNSTILE_SITE_KEY:'sitekey',TURNSTILE_SECRET:'secret',ASSETS:{fetch:()=>new Response('static')}};
 const req=(path,{method='GET',auth=null,data,origin=host}={})=>worker.fetch(new Request(host+path,{method,headers:{...(auth?{'Cf-Access-Jwt-Assertion':auth}:{}),...(data!==undefined?{'Content-Type':'application/json',Origin:origin}:{})},...(data!==undefined?{body:JSON.stringify(data)}:{})}),env);
 const inquiry={business:'Fictional Demo Company',contact:'Demo Contact',email:'demo@example.test',phone:'+63 999 000 0000',program:'Workflow Foundation',description:'Demo business',request:'Demo SOPs',consent:'on',turnstileToken:'pass'};
 test('Sheets integration is scoped to a separate read-only secret',async()=>{
@@ -35,30 +35,55 @@ test('Sheets integration is scoped to a separate read-only secret',async()=>{
  assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');
  const d=await r.json();assert.equal(d.version,1);assert.deepEqual(d.leads,[]);assert.deepEqual(d.tasks,[]);
 });
-test('dashboard login is protected, session is revocable, and secrets do not grant Sheets access',async()=>{
- const password='test-only-strong-password-not-for-production';
- const local={...env,PORTAL_PASSWORD:password};
- const hit=(path,opts={})=>worker.fetch(new Request(host+path,opts),local);
- const post=(data,extra={})=>hit('/api/login',{method:'POST',headers:{'Content-Type':'application/json',Origin:host,'CF-Connecting-IP':'192.0.2.1',...extra},body:JSON.stringify(data)});
+test('independent founder logins, rotation, logout, and data isolation',async()=>{
+ const aPassword='test-only-strong-aydelorea-password';
+ const jPassword='test-only-strong-jaysona-password';
+ const local={...env,PORTAL_PASSWORD_AYDELOREA:aPassword,PORTAL_PASSWORD_JAYSONA:jPassword};
+ const hit=(path,opts={},config=local)=>worker.fetch(new Request(host+path,opts),config);
+ const post=(data,extra={},config=local)=>hit('/api/login',{method:'POST',headers:{'Content-Type':'application/json',Origin:host,'CF-Connecting-IP':'192.0.2.1',...extra},body:JSON.stringify(data)},config);
+ const a={username:'aydelorea',password:aPassword,turnstileToken:'pass'};
+ const j={username:'jaysona',password:jPassword,turnstileToken:'pass'};
  assert.equal((await hit('/workspace/')).status,302);
  assert.equal((await hit('/workspace/login.html')).status,200);
  assert.equal((await hit('/workspace/portal.js')).status,401);
- assert.equal((await post({email,password,turnstileToken:'pass'},{Origin:'https://evil.example'})).status,403);
- assert.equal((await post({email,password,turnstileToken:'fail'})).status,403);
- assert.equal((await post({email,password:'wrong',turnstileToken:'pass'})).status,401);
- const login=await post({email,password,turnstileToken:'pass'});
- assert.equal(login.status,200);
- const setCookie=login.headers.get('Set-Cookie');assert.match(setCookie,/HttpOnly/);assert.match(setCookie,/Secure/);assert.match(setCookie,/SameSite=Strict/);
- const cookie=setCookie.split(';')[0],headers={Cookie:cookie};
- assert.equal((await hit('/workspace/',{headers})).status,200);
- let b=await (await hit('/api/team/bootstrap',{headers})).json();assert.equal(b.identity.mode,'password');assert.equal(b.identity.email,email);
- assert.equal((await hit('/api/integrations/sheets',{headers})).status,401);
- assert.equal((await worker.fetch(new Request(host+'/api/team/bootstrap',{headers}),{...local,PORTAL_PASSWORD:'rotated-password-abcdef-123456'})).status,401);
- assert.equal((await hit('/api/logout',{method:'POST',headers:{...headers,Origin:'https://evil.example'}})).status,403);
- const logout=await hit('/api/logout',{method:'POST',headers:{...headers,Origin:host}});assert.equal(logout.status,200);assert.match(logout.headers.get('Set-Cookie'),/Max-Age=0/);
- assert.equal((await hit('/api/team/bootstrap',{headers})).status,401);
- for(let i=0;i<4;i++)assert.equal((await post({email,password:'wrong',turnstileToken:'pass'})).status,401);
- assert.equal((await post({email,password,turnstileToken:'pass'})).status,429);
+ assert.equal((await hit('/api/team/bootstrap')).status,401);
+ assert.equal((await post(a,{Origin:'https://evil.example'})).status,403);
+ assert.equal((await post({...a,turnstileToken:'fail'})).status,403);
+ assert.equal((await post({...a,password:jPassword})).status,401);
+ assert.equal((await post({...j,password:aPassword})).status,401);
+ assert.equal((await post({...a,username:email})).status,401);
+ const loginA=await post(a),loginJ=await post(j);
+ for(const login of [loginA,loginJ]){
+   assert.equal(login.status,200);
+   const sc=login.headers.get('Set-Cookie');assert.match(sc,/HttpOnly/);assert.match(sc,/Secure/);assert.match(sc,/SameSite=Strict/);
+ }
+ const aHeaders={Cookie:loginA.headers.get('Set-Cookie').split(';')[0]},jHeaders={Cookie:loginJ.headers.get('Set-Cookie').split(';')[0]};
+ assert.notEqual(aHeaders.Cookie,jHeaders.Cookie);
+ async function identity(headers,config=local){const r=await hit('/api/team/bootstrap',{headers},config);assert.equal(r.status,200);return (await r.json()).identity;}
+ assert.deepEqual(await identity(aHeaders),{username:'aydelorea',name:'Aydelore Abaquita',mode:'password'});
+ assert.deepEqual(await identity(jHeaders),{username:'jaysona',name:'Jayson Alcayde',mode:'password'});
+ assert.equal((await hit('/workspace/',{headers:aHeaders})).status,200);
+ assert.equal((await hit('/api/integrations/sheets',{headers:aHeaders})).status,401);
+ const rotated={...local,PORTAL_PASSWORD_AYDELOREA:'test-only-rotated-aydelorea-password'};
+ assert.equal((await hit('/api/team/bootstrap',{headers:aHeaders},rotated)).status,401);
+ assert.equal((await identity(jHeaders,rotated)).username,'jaysona');
+ assert.equal((await hit('/api/logout',{method:'POST',headers:{...aHeaders,Origin:'https://evil.example'}})).status,403);
+ const logout=await hit('/api/logout',{method:'POST',headers:{...aHeaders,Origin:host}});assert.equal(logout.status,200);assert.match(logout.headers.get('Set-Cookie'),/Max-Age=0/);
+ assert.equal((await hit('/api/team/bootstrap',{headers:aHeaders})).status,401);
+ assert.equal((await identity(jHeaders)).username,'jaysona');
+ assert.equal((await post({...a,password:'wrong'})).status,401);
+ assert.equal((await post(a)).status,429);
+ const legacy={...env,PORTAL_PASSWORD:aPassword};
+ assert.equal((await hit('/api/login/config',{},legacy).then(r=>r.json())).enabled,false);
+ assert.equal((await post(a,{},legacy)).status,503);
+ const shared={...local,PORTAL_PASSWORD_JAYSONA:aPassword};
+ assert.equal((await hit('/api/login/config',{},shared).then(r=>r.json())).enabled,false);
+ assert.equal((await post(a,{},shared)).status,503);
+ const one={...env,PORTAL_PASSWORD_JAYSONA:jPassword};
+ assert.equal((await hit('/api/login/config',{},one).then(r=>r.json())).enabled,true);
+ assert.equal((await post(a,{'CF-Connecting-IP':'192.0.2.2'},one)).status,401);
+ assert.equal((await post(j,{'CF-Connecting-IP':'192.0.2.2'},one)).status,200);
+ assert.equal((await hit('/api/team/bootstrap',{headers:{'Cf-Access-Jwt-Assertion':good}},{...env,TEAM_EMAILS:email})).status,401);
 });
 test('public config, invalid submissions, auth isolation, inquiry and task lifecycle',async()=>{
  assert.equal((await req('/')).status,200);
@@ -76,7 +101,7 @@ test('public config, invalid submissions, auth isolation, inquiry and task lifec
  assert.equal((await req('/api/inquiries',{method:'POST',data:{...inquiry,consent:''}})).status,400);
  assert.equal((await req('/api/inquiries',{method:'POST',data:{...inquiry,email:'invalid'}})).status,400);
  const r=await req('/api/inquiries',{method:'POST',data:inquiry});assert.equal(r.status,201);assert.match((await r.json()).reference,/^[A-F0-9]{8}$/);
- let b=await (await req('/api/team/bootstrap',{auth:good})).json();assert.equal(b.leads.length,1);assert.equal(b.leads[0].status,'New');assert.equal(b.identity.name,'Stride team');
+ let b=await (await req('/api/team/bootstrap',{auth:good})).json();assert.equal(b.leads.length,1);assert.equal(b.leads[0].status,'New');assert.equal(b.identity.name,'Aydelore Abaquita');
  const lead=b.leads[0];assert.equal(lead.phone,inquiry.phone);assert.equal(lead.consent,1);
  let p=await req('/api/team/leads/'+lead.id,{method:'PATCH',auth:good,data:{...lead,owner:'Jayson Alcayde',status:'Discovery booked'}});assert.equal(p.status,200);
  const task={lead_id:lead.id,title:'Discovery meeting',kind:'Discovery call',due_date:'2027-01-03',owner:'Aydelore Abaquita',status:'Open',notes:''};

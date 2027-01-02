@@ -53,7 +53,7 @@ async function load(){
  try{
   const prev=['#lead-stage','#lead-owner','#task-owner'].map(s=>$(s).value);
   model=await api('/api/team/bootstrap');ready=true;
-  $('#identity').textContent=model.identity.name+' · '+model.identity.email;
+  $('#identity').textContent=model.identity.name+' · '+(model.identity.username||model.identity.email);
   selectedOptions($('#lead-stage'),model.statuses,prev[0],'All stages');
   selectedOptions($('#lead-owner'),['Unassigned',...model.owners],prev[1],'All owners');
   selectedOptions($('#task-owner'),model.owners,prev[2],'All owners');

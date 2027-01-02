@@ -18,7 +18,7 @@ async function accessIdentity(request,env){
     const issuer=(env.ACCESS_TEAM_URL||'').replace(/\/$/,'');
     const audience=env.ACCESS_AUD||'';
     const emails=(env.TEAM_EMAILS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
-    if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/i.test(issuer)||!audience||(emails.length!==1&&emails.length!==2))return null;
+    if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/i.test(issuer)||!audience||(emails.length!==2||new Set(emails).size!==2))return null;
     const jwt=request.headers.get('Cf-Access-Jwt-Assertion');
     if(!jwt||jwt.length>12000)return null;
     const parts=jwt.split('.');if(parts.length!==3)return null;
@@ -33,7 +33,7 @@ async function accessIdentity(request,env){
     const jwk=keys.items.find(k=>k.kid===header.kid&&k.kty==='RSA');if(!jwk)return null;
     const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
     const verified=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1]));
-    return verified?{email,name:emails.length===1?"Stride team":OWNERS[emails.indexOf(email)]}:null;
+    return verified?{email,name:OWNERS[emails.indexOf(email)]}:null;
   }catch{return null;}
 }
 async function body(request){
@@ -87,18 +87,29 @@ async function sheetsSnapshot(request,env){
 const SESSION_COOKIE='__Host-stride_session';
 const SESSION_SECONDS=8*60*60;
 const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),v=>v.toString(16).padStart(2,'0')).join('');
-function passwordEnabled(env){return available(env)&&typeof env.PORTAL_PASSWORD==='string'&&env.PORTAL_PASSWORD.length>=20&&env.PORTAL_PASSWORD.length<=256;}
-function teamEmail(env){return (env.TEAM_EMAILS||'').trim().toLowerCase()==='stridevirtualsupport@gmail.com'?'stridevirtualsupport@gmail.com':null;}
+// Each founder has an independently configured Worker secret. No shared or default password.
+function passwordAccounts(env){
+  const entries=[{username:'aydelorea',name:OWNERS[0],password:env.PORTAL_PASSWORD_AYDELOREA},{username:'jaysona',name:OWNERS[1],password:env.PORTAL_PASSWORD_JAYSONA}];
+  const configured=entries.filter(a=>typeof a.password==='string'&&a.password.length>=20&&a.password.length<=256);
+  if(configured.length===2&&configured[0].password===configured[1].password)return [];
+  return configured;
+}
+function passwordEnabled(env){return available(env)&&passwordAccounts(env).length>0;}
+function sameDigest(a,b){if(typeof a!=='string'||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
 function cookieToken(req){const found=(req.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(SESSION_COOKIE+'='));const token=found?.slice(SESSION_COOKIE.length+1)||'';return /^[a-f0-9]{64}$/.test(token)?token:null;}
 function sessionCookie(token,maxAge){return SESSION_COOKIE+'='+token+'; Path=/; Max-Age='+maxAge+'; Secure; HttpOnly; SameSite=Strict';}
 function cookieReply(data,token,maxAge,status=200){return new Response(JSON.stringify(data),{status,headers:{...JSON_HEADERS,'Set-Cookie':sessionCookie(token,maxAge)}});}
-async function credentialTag(env){return digest('Stride credential v1:'+env.PORTAL_PASSWORD);}
+async function credentialTag(account,tokenHash){return digest('Stride session v2:'+tokenHash+':'+account.username+':'+account.password);}
 async function sessionIdentity(req,env){
-  if(!passwordEnabled(env)||!teamEmail(env))return null;
+  if(!passwordEnabled(env))return null;
   const token=cookieToken(req);if(!token)return null;
-  const row=await env.DB.prepare('SELECT expires_at,credential_tag FROM portal_sessions WHERE token_hash=?').bind(await digest(token)).first();
-  if(!row||row.expires_at<=Math.floor(Date.now()/1000)||row.credential_tag!==await credentialTag(env))return null;
-  return {email:teamEmail(env),name:'Stride team',mode:'password'};
+  const tokenHash=await digest(token);
+  const row=await env.DB.prepare('SELECT expires_at,credential_tag FROM portal_sessions WHERE token_hash=?').bind(tokenHash).first();
+  if(!row||row.expires_at<=Math.floor(Date.now()/1000))return null;
+  for(const account of passwordAccounts(env)){
+    if(sameDigest(row.credential_tag,await credentialTag(account,tokenHash)))return {username:account.username,name:account.name,mode:'password'};
+  }
+  return null;
 }
 async function ensureAuthTables(env){
   // Idempotent setup for existing D1 deployments. No customer records are changed.
@@ -111,24 +122,26 @@ async function incrementAttempt(env,bucket,expiry){
 }
 async function passwordLogin(req,env){
   if(!requireOrigin(req))return fail('Invalid request origin.',403);
-  if(!passwordEnabled(env)||!teamEmail(env))return fail('Dashboard login is not yet configured.',503);
+  if(!passwordEnabled(env))return fail('Dashboard login is not yet configured.',503);
   const d=await body(req);
-  if(typeof d.email!=='string'||typeof d.password!=='string'||d.email.length>160||d.password.length>256)return fail('Invalid email or password.',401);
+  if(typeof d.username!=='string'||typeof d.password!=='string'||d.username.length>40||d.password.length>256)return fail('Invalid username or password.',401);
   if(!(await turnstileCheck(d.turnstileToken,env,req)))return fail('Security verification expired or failed. Please try again.',403);
   await ensureAuthTables(env);
   const now=Math.floor(Date.now()/1000),windowId=Math.floor(now/900),expiry=(windowId+1)*900;
-  const ip=await digest(env.PORTAL_PASSWORD+'|'+(req.headers.get('CF-Connecting-IP')||'unknown'));
+  const ip=await digest('Stride IP v2:'+env.TURNSTILE_SECRET+'|'+(req.headers.get('CF-Connecting-IP')||'unknown'));
   const n=await incrementAttempt(env,'ip:'+ip+':'+windowId,expiry);
   if(n>6)return fail('Too many attempts. Please try again in 15 minutes.',429);
   const g=await incrementAttempt(env,'team:'+windowId,expiry);
   if(g>30)return fail('Too many attempts. Please try again in 15 minutes.',429);
-  const [a,b]=await Promise.all([digest(d.password),digest(env.PORTAL_PASSWORD)]);
-  let mismatch=0;for(let i=0;i<a.length;i++)mismatch|=a.charCodeAt(i)^b.charCodeAt(i);
-  if(mismatch||d.email.trim().toLowerCase()!==teamEmail(env))return fail('Invalid email or password.',401);
+  const account=passwordAccounts(env).find(a=>a.username===d.username.trim().toLowerCase());
+  const [a,b]=await Promise.all([digest(d.password),digest(account?.password||'Stride invalid account placeholder')]);
+  if(!sameDigest(a,b)||!account)return fail('Invalid username or password.',401);
   const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
-  await env.DB.prepare('DELETE FROM portal_sessions WHERE expires_at<=? OR credential_tag<>?').bind(now,await credentialTag(env)).run();
+  // A sign-in must not revoke the other founder's session. Rotation invalidates only matching old credentials.
+  await env.DB.prepare('DELETE FROM portal_sessions WHERE expires_at<=?').bind(now).run();
   await env.DB.prepare('DELETE FROM portal_login_attempts WHERE expires_at<=?').bind(now).run();
-  await env.DB.prepare('INSERT INTO portal_sessions(token_hash,expires_at,credential_tag) VALUES(?,?,?)').bind(await digest(token),now+SESSION_SECONDS,await credentialTag(env)).run();
+  const tokenHash=await digest(token);
+  await env.DB.prepare('INSERT INTO portal_sessions(token_hash,expires_at,credential_tag) VALUES(?,?,?)').bind(tokenHash,now+SESSION_SECONDS,await credentialTag(account,tokenHash)).run();
   return cookieReply({ok:true},token,SESSION_SECONDS);
 }
 async function passwordLogout(req,env){
@@ -179,7 +192,7 @@ export default {async fetch(request,env){
  if(/%[0-9a-f]{2}/i.test(path))return fail('Not found.',404);
  try{
   if(path==='/api/integrations/sheets')return await sheetsSnapshot(request,env);
-  if(path==='/api/login/config'&&method==='GET')return reply({enabled:passwordEnabled(env)&&!!teamEmail(env),sitekey:passwordEnabled(env)?env.TURNSTILE_SITE_KEY:''});
+  if(path==='/api/login/config'&&method==='GET')return reply({enabled:passwordEnabled(env),sitekey:passwordEnabled(env)?env.TURNSTILE_SITE_KEY:''});
   if(path==='/api/login'&&method==='POST')return await passwordLogin(request,env);
   if(path==='/api/logout'&&method==='POST')return await passwordLogout(request,env);
   if(['/workspace/login.html','/workspace/login.js','/workspace/login.css'].includes(path)&&['GET','HEAD'].includes(method))return privateAsset(await env.ASSETS.fetch(request),true);
