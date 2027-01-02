@@ -113,3 +113,28 @@ test('public config, invalid submissions, auth isolation, inquiry and task lifec
  assert.equal((await req('/api/team/leads/'+lead.id,{method:'DELETE',auth:good,data:{}})).status,200);
  b=await (await req('/api/team/bootstrap',{auth:good})).json();assert.equal(b.leads.length,0);assert.equal(b.tasks.length,0);
 });
+test('weekly program templates create client-specific milestones, protect existing records and sync tasks',async()=>{
+ const programs=(await import('../src/program-plans.mjs')).default;
+ assert.deepEqual(programs.map(p=>p.weeks.length),[8,12,12,20,28]);
+ for(const p of programs)assert.equal(p.weeks.slice(-4).every(w=>w.kind==='Test run'),true);
+ const create=await req('/api/team/leads',{method:'POST',auth:good,data:{...inquiry,business:'Weekly plan example',program:'Workflow Foundation',status:'Active client'}});
+ assert.equal(create.status,201);const leadId=(await create.json()).id,path='/api/team/clients/'+leadId+'/plan';
+ const data={program_key:'workflow-foundation',start_date:'2027-01-04',owner:'Aydelore Abaquita'};
+ assert.equal((await req(path,{method:'POST',data})).status,401);
+ assert.equal((await req(path,{method:'POST',auth:good,data,origin:'https://evil.example'})).status,403);
+ assert.equal((await req(path,{method:'POST',auth:good,data:{...data,start_date:'2027-02-31'}})).status,400);
+ assert.equal((await req(path,{method:'POST',auth:good,data:{...data,program_key:'invalid'}})).status,400);
+ const result=await req(path,{method:'POST',auth:good,data});assert.equal(result.status,201);const r=await result.json();
+ assert.equal(r.count,8);assert.equal(r.pilot_start,'2027-02-01');assert.equal(r.pilot_end,'2027-02-28');
+ assert.equal((await req(path,{method:'POST',auth:good,data})).status,409);
+ let b=await (await req('/api/team/bootstrap',{auth:good})).json();assert.equal(b.plans.length,1);
+ const plan=b.plans[0],tasks=b.tasks.filter(t=>t.lead_id===leadId);
+ assert.equal(plan.task_ids.length,8);assert.equal(tasks.length,8);assert.equal(tasks[0].due_date,'2027-01-10');
+ assert.equal(tasks.at(-1).due_date,'2027-02-28');assert.equal(tasks.filter(t=>t.kind==='Test run').length,4);
+ const first=tasks[0];assert.equal((await req('/api/team/tasks/'+first.id,{method:'PATCH',auth:good,data:{...first,status:'Done',owner:'Jayson Alcayde'}})).status,200);
+ const secret='test-only-long-secret-for-weekly-sync-123456';
+ const snapshot=await worker.fetch(new Request(host+'/api/integrations/sheets',{headers:{Authorization:'Bearer '+secret}}),{...env,SHEETS_SYNC_TOKEN:secret});
+ assert.equal(snapshot.status,200);assert.equal((await snapshot.json()).tasks.filter(t=>t.lead_id===leadId).length,8);
+ assert.equal((await req('/api/team/leads/'+leadId,{method:'DELETE',auth:good,data:{}})).status,200);
+ b=await (await req('/api/team/bootstrap',{auth:good})).json();assert.equal(b.plans.length,0);assert.equal(b.tasks.length,0);
+});

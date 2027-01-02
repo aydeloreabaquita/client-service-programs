@@ -1,3 +1,4 @@
+import PROGRAMS from './program-plans.mjs';
 const OWNERS=['Aydelore Abaquita','Jayson Alcayde'];
 const STATUSES=['New','Contacted','Discovery booked','Proposal sent','Active client','On hold','Closed'];
 const TYPES=['Deliverable','Reminder','Follow-up','Discovery call','Test run'];
@@ -149,17 +150,49 @@ async function passwordLogout(req,env){
   const token=cookieToken(req);if(token&&passwordEnabled(env)){await ensureAuthTables(env);await env.DB.prepare('DELETE FROM portal_sessions WHERE token_hash=?').bind(await digest(token)).run();}
   return cookieReply({ok:true},'',0);
 }
+// Weekly project templates are explicitly applied by a founder, never automatically on an inquiry.
+async function ensurePlanTable(env){
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS client_plans (lead_id TEXT PRIMARY KEY REFERENCES leads(id) ON DELETE CASCADE, program_key TEXT NOT NULL, start_date TEXT NOT NULL, owner TEXT NOT NULL, task_ids TEXT NOT NULL, created_at TEXT NOT NULL)').run();
+}
+function addDays(date,n){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function addCalendarMonth(date){
+  const d=new Date(date+'T00:00:00Z'),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+1);
+  const end=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+  d.setUTCDate(Math.min(day,end));return d.toISOString().slice(0,10);
+}
+async function applyPlan(request,env,identity,leadId){
+  const d=await body(request),program=PROGRAMS.find(p=>p.key===d.program_key),start=text(d.start_date,10);
+  if(!program||!validDate(start)||start<'2000-01-01'||start>'2099-12-31'||!OWNERS.includes(d.owner))return fail('Choose a program, valid start date and owner.');
+  if(!(await env.DB.prepare('SELECT id FROM leads WHERE id=?').bind(leadId).first()))return fail('Selected business not found.',404);
+  await ensurePlanTable(env);
+  if(await env.DB.prepare('SELECT lead_id FROM client_plans WHERE lead_id=?').bind(leadId).first())return fail('This client already has a weekly plan. Edit the linked deliverables instead.',409);
+  const created=time(),ids=program.weeks.map(()=>id()),pilotStart=addDays(start,program.implementationWeeks*7);
+  const endOfPilot=addDays(addCalendarMonth(pilotStart),-1);
+  const insert=env.DB.prepare('INSERT INTO client_plans(lead_id,program_key,start_date,owner,task_ids,created_at) VALUES(?,?,?,?,?,?)').bind(leadId,program.key,start,d.owner,JSON.stringify(ids),created);
+  const statements=[insert,...program.weeks.map((milestone,i)=>{
+    const isFinal=i===program.weeks.length-1,due=isFinal?endOfPilot:addDays(start,(i+1)*7-1),title='Week '+String(i+1).padStart(2,'0')+' · '+milestone.title;
+    return env.DB.prepare('INSERT INTO tasks(id,lead_id,title,kind,due_date,owner,status,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(ids[i],leadId,title,milestone.kind,due,d.owner,'Open',milestone.deliverable,created,created);
+  })];
+  try{await env.DB.batch(statements);}catch(e){
+    if(await env.DB.prepare('SELECT lead_id FROM client_plans WHERE lead_id=?').bind(leadId).first())return fail('This client already has a weekly plan.',409);
+    throw e;
+  }
+  return reply({ok:true,count:ids.length,program:program.name,pilot_start:pilotStart,pilot_end:endOfPilot},201);
+}
 async function privateApi(request,env,identity,path){
   if(!env.DB)return fail('Database is not configured.',503);
   const method=request.method;
   if(method!=='GET'&&!requireOrigin(request))return fail('Invalid request origin.',403);
   if(path==='/api/team/bootstrap'&&method==='GET'){
-    const [leads,tasks]=await env.DB.batch([env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC'),env.DB.prepare('SELECT * FROM tasks ORDER BY due_date,created_at')]);
-    return reply({identity,owners:OWNERS,statuses:STATUSES,taskKinds:TYPES,leads:leads.results,tasks:tasks.results});
+    await ensurePlanTable(env);
+    const [leads,tasks,plans]=await env.DB.batch([env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC'),env.DB.prepare('SELECT * FROM tasks ORDER BY due_date,created_at'),env.DB.prepare('SELECT * FROM client_plans ORDER BY start_date')]);
+    return reply({identity,owners:OWNERS,statuses:STATUSES,taskKinds:TYPES,leads:leads.results,tasks:tasks.results,programs:PROGRAMS.map(({key,name,old,months,weeks,implementationWeeks})=>({key,name,old,months,weeks,implementationWeeks})),plans:plans.results.map(p=>({...p,task_ids:JSON.parse(p.task_ids)}))});
   }
   if(path==='/api/team/leads'&&method==='POST'){
     const d=await body(request),key=await insertLead(env,d,'Manual entry',0,allowed(d.owner,['Unassigned',...OWNERS],'Unassigned'),allowed(d.status,STATUSES,'New'),text(d.notes,3000));return reply({id:key},201);
   }
+  const planMatch=path.match(/^\/api\/team\/clients\/([a-f0-9-]{36})\/plan$/);
+  if(planMatch&&method==='POST')return await applyPlan(request,env,identity,planMatch[1]);
   const leadMatch=path.match(/^\/api\/team\/leads\/([a-f0-9-]{36})$/);
   if(leadMatch&&method==='PATCH'){
     const d=await body(request),key=leadMatch[1];const lead=leadFields(d);

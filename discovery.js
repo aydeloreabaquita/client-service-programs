@@ -5,7 +5,8 @@
   }
   const form=document.querySelector('#discovery-form'), status=document.querySelector('#form-status'), actions=document.querySelector('#send-actions');
   if(!form) return;
-  const selection=new URLSearchParams(location.search).get('program');
+  const requested=new URLSearchParams(location.search).get('program');
+  const selection=({'Smart Spreadsheet':'Smart Spreadsheet & Website','Website & Lead Workflow':'Website & Order Tracking'})[requested]||requested;
   if(selection && [...form.elements.program.options].some(o=>o.value===selection)) form.elements.program.value=selection;
   let mode='direct', sitekey='', widget=null, token='';
   const say=(message,error=false)=>{status.textContent=message;status.dataset.error=String(error);};

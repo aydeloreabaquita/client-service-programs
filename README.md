@@ -16,13 +16,13 @@ We help founders and small businesses turn scattered, manual processes into orga
 
 | Program | Best for | Duration | Starting project fee |
 |---|---|---:|---:|
-| [01 — Workflow Foundation](#01-workflow-foundation) | Businesses that need repeatable processes before delegating. | 2 months | **$1,000** |
-| [02 — Smart Spreadsheet](#02-smart-spreadsheet) | Teams managing records, repetitive updates or follow-ups in spreadsheets. | 3 months | **$2,000** |
-| [03 — Website & Lead Workflow](#03-website-lead-workflow) | Service businesses that need a professional online presence and organized inquiries. | 3 months | **$2,500** |
-| [04 — Custom Operations System](#04-custom-operations-system) | Businesses that have outgrown manual tracking and need a focused internal application. | 5 months | **$4,500** |
-| [05 — Complete Business Operations Launch](#05-complete-operations-launch) | Founders who want a connected website, business system and delegation-ready operations. | 7 months | **$6,500** |
+| [01 — Workflow Foundation](#01-workflow-foundation) | Businesses that need a dependable workflow and tracker before delegating. | 2 months | **$1,000** |
+| [02 — Smart Spreadsheet & Website](#02-smart-spreadsheet) | Businesses needing a web presence with a maintainable intake and sheet process. | 3 months | **$2,000** |
+| [03 — Website & Order Tracking](#03-website-lead-workflow) | Service and order-based businesses needing an online presence and order tracking. | 3 months | **$2,500** |
+| [04 — Custom Operations System](#04-custom-operations-system) | Businesses needing a focused operations system alongside a website and notifications. | 5 months | **$4,500** |
+| [05 — Complete Business Operations Launch](#05-complete-operations-launch) | Growing teams needing multi-role access and more complex connected operations. | 7 months | **$6,500** |
 
-All prices are starting fixed project fees in USD, including a separately itemized $500 one-month live customer test run, not monthly recurring fees. Each project is confirmed through an agreed statement of work. Third-party hosting, subscriptions, integrations, major changes and ongoing VA hours are separate unless included in the written quote.
+All prices are starting fixed project fees in USD, including a separately itemized $500 one-month live customer test run, not monthly recurring fees. Each project is confirmed through an agreed statement of work. Third-party hosting, subscriptions, messaging-provider fees, integrations, major changes and ongoing VA hours are separate unless included in the written quote. WhatsApp notifications require an approved business messaging provider, consent and supported templates.
 
 ## Included one-month live customer test run — $500 USD
 
@@ -30,7 +30,7 @@ After the implementation and initial sample-data testing, each core workflow pro
 
 ## Program sample layouts
 
-All examples use Harbor & Pine Home Services, a fictional business. Mockups are original visual concepts, not live production systems or previous client work. Actual features and tools are scoped after discovery.
+All examples use Harbor & Pine Home Services, a fictional business. Mockups are original visual concepts, not live production systems or previous client work. Existing mockups illustrate concepts and may not contain every updated deliverable. Actual features and tools are scoped after discovery. The final four milestones cover a full calendar month of live testing.
 
 <a name="01-workflow-foundation"></a>
 
@@ -38,73 +38,100 @@ All examples use Harbor & Pine Home Services, a fictional business. Mockups are 
 
 **2 months · From $1,000 USD ($500 implementation + $500 live test run)**
 
-Turn one recurring business workflow into instructions a team member can follow consistently.
+Turn one recurring workflow into a repeatable process with a connected form, automated tracker and clear instructions.
 
 ![Example SOP, workflow map, task tracker and quality checklist](assets/01-workflow-foundation.png)
 
-**Sample scenario:** Customer inquiries at a fictional home-service business: the VA can see the process steps, ownership, escalation rules and the task queue.
+*Existing illustrative sample; the detailed scope below is the updated offer.*
 
 **What you receive:**
 
-- One workflow discovery and process map
-- Up to 3 SOPs with steps, roles and quality checks
-- One task-tracking template and handover checklist
-- Editable documents and final walkthrough
+- One agreed workflow and process map
+- One digital intake form connected to the sheet
+- One automated spreadsheet with agreed formulas, statuses and basic reporting
+- SOPs for the workflow and sheet, plus walkthrough
+- One-month live customer test run and final SOP refinements
 
-**Program timeline:**
+**Weekly deliverables:**
 
-- **Month 1:** Discover and document the workflow; validate a sample task and prepare the pilot.
-- **Month 2 — Live customer test run:** Monitor approved real scenarios, address in-scope gaps, refine SOPs and complete final handover.
+- **Week 1: Workflow discovery & map.** Approved process map, roles, inputs and exception list.
+- **Week 2: Intake form & sheet design.** One working form; sheet fields and validation.
+- **Week 3: Automated sheet & draft SOPs.** Connected tracker, agreed formulas, sample records and draft workflow/sheet instructions.
+- **Week 4: Pilot-ready package.** Test results, corrected tracker, approved instructions and pilot checklist.
+- **Week 5: Live test: launch & observe.** Approved live customer activity, baseline observations and scenario log.
+- **Week 6: Live test: validate exceptions.** Track real cases and escalations; simulate agreed rare cases if not encountered.
+- **Week 7: Live test: refine & recheck.** Correct in-scope issues, update SOPs and retest agreed scenarios.
+- **Week 8: Live test: final handover.** Final scenario log, updated SOPs, limitations, walkthrough and client sign-off.
 
 <a name="02-smart-spreadsheet"></a>
 
-### 02 — Smart Spreadsheet
+### 02 — Smart Spreadsheet & Website
 
 **3 months · From $2,000 USD ($1,500 implementation + $500 live test run)**
 
-Turn manual tracking into an organized Google Sheets workflow with automatic updates and a useful reporting view.
+Connect customer-facing contact messaging to a simple intake and spreadsheet workflow.
 
 ![Spreadsheet tracker with lead counts, status, follow-up alerts, automations and SOP register](assets/02-smart-spreadsheet.png)
 
-**Sample scenario:** A lead-tracking workbook that automatically flags due and overdue follow-ups, with a form intake process, reporting totals and a register of operating procedures.
+*Existing illustrative sample; the detailed scope below is the updated offer.*
 
 **What you receive:**
 
-- Up to 5 SOPs and one workflow map
-- One Google Sheets workbook (up to 5 working tabs) and one Google Form or intake sheet
-- Up to 2 bounded automation rules and one KPI dashboard
-- Testing, user guide and handover
+- One agreed workflow, process map and intake form
+- One automated sheet connected to form submissions
+- One responsive landing page with Contact Us messaging
+- SOP/guide for the sheet and workflow
+- Mobile and deployment checks; one-month live customer test run
 
-**Program timeline:**
+**Weekly deliverables:**
 
-- **Month 1:** Review current records, write SOPs and design the workbook.
-- **Month 2:** Build the sheet and rules, test sample data, refine and prepare for live use.
-- **Month 3 — Live customer test run:** Monitor approved real scenarios, address in-scope gaps, refine SOPs and complete final handover.
+- **Week 1: Discovery & workflow map.** Approved process map, goals and customer journey.
+- **Week 2: Intake form & sheet structure.** Form fields, sheet columns, statuses and validation.
+- **Week 3: Automated intake tracker.** Form-to-sheet connection, calculations and sample records.
+- **Week 4: Landing page design.** Approved wireframe, content and Contact Us messaging flow.
+- **Week 5: Responsive landing page.** Desktop and mobile page with agreed brand content.
+- **Week 6: Contact messaging & integration.** Working contact messaging and approved intake routing.
+- **Week 7: Sheet SOP & testing.** Draft SOP/guide, workflow instructions and end-to-end test evidence.
+- **Week 8: Deployment & pilot readiness.** Approved launch, client access, fixes and test checklist.
+- **Week 9: Live test: launch & observe.** Approved live customer activity, baseline observations and scenario log.
+- **Week 10: Live test: validate exceptions.** Track real cases and escalations; simulate agreed rare cases if not encountered.
+- **Week 11: Live test: refine & recheck.** Correct in-scope issues, update SOPs and retest agreed scenarios.
+- **Week 12: Live test: final handover.** Final scenario log, updated SOPs, limitations, walkthrough and client sign-off.
 
 <a name="03-website-lead-workflow"></a>
 
-### 03 — Website & Lead Workflow
+### 03 — Website & Order Tracking
 
 **3 months · From $2,500 USD ($2,000 implementation + $500 live test run)**
 
-Give prospective customers a place to discover your service and submit an inquiry, then convert inquiries into an actionable lead queue.
+Give customers a website and a clear way to send inquiries while your team tracks orders in a purpose-built dashboard.
 
 ![Landing website, quote request form, connected lead tracker, and launch checklist](assets/03-website-lead-workflow.png)
 
-**Sample scenario:** A home-cleaning service website with a quote request form, lead tracker, and clear launch and inquiry-handling procedures.
+*Existing illustrative sample; the detailed scope below is the updated offer.*
 
 **What you receive:**
 
-- One responsive landing website (up to 5 content sections)
-- Lead capture form connected to a client-approved tracker
-- Lead status tracker and up to 1 notification or follow-up rule
-- Up to 4 SOPs, basic SEO, mobile checks and deployment assistance
+- One agreed workflow, process map and intake/order form
+- One responsive landing page and separate Contact Us page
+- System dashboard for agreed order tracking, statuses, search and basic reporting
+- Connected intake and order workflow, SOPs and user guide
+- Deployment assistance and one-month live customer test run
 
-**Program timeline:**
+**Weekly deliverables:**
 
-- **Month 1:** Define the offer and audience, map lead handling and design the page.
-- **Month 2:** Build the page, connect the lead workflow, test and prepare the approved launch.
-- **Month 3 — Live customer test run:** Monitor approved real scenarios, address in-scope gaps, refine SOPs and complete final handover.
+- **Week 1: Discovery & order workflow.** Approved order lifecycle, roles, statuses and requirements.
+- **Week 2: Intake form & order model.** Working form and approved fields, statuses and validation.
+- **Week 3: Website design.** Landing and Contact Us page wireframes and content.
+- **Week 4: Website build.** Responsive landing page, Contact Us page and working form.
+- **Week 5: Order dashboard prototype.** Order list, details, search and status management.
+- **Week 6: Connect order tracking.** Intake-to-order routing, status updates and dashboard reporting.
+- **Week 7: End-to-end testing & SOPs.** Sample orders, exception checks and dashboard/workflow SOPs.
+- **Week 8: Deployment & pilot readiness.** Approved launch, access, fixes and pilot checklist.
+- **Week 9: Live test: launch & observe.** Approved live customer activity, baseline observations and scenario log.
+- **Week 10: Live test: validate exceptions.** Track real cases and escalations; simulate agreed rare cases if not encountered.
+- **Week 11: Live test: refine & recheck.** Correct in-scope issues, update SOPs and retest agreed scenarios.
+- **Week 12: Live test: final handover.** Final scenario log, updated SOPs, limitations, walkthrough and client sign-off.
 
 <a name="04-custom-operations-system"></a>
 
@@ -112,26 +139,42 @@ Give prospective customers a place to discover your service and submit an inquir
 
 **5 months · From $4,500 USD ($4,000 implementation + $500 live test run)**
 
-Give your team a purpose-built workspace for agreed daily operations, tasks and records.
+Connect your website and Contact Us process to a custom operations dashboard with WhatsApp notifications for approved website events.
 
 ![Internal operations workspace with appointment and client modules, dashboard metrics, and system handover](assets/04-custom-operations-system.png)
 
-**Sample scenario:** An internal application concept with client and appointment modules: a team can see current work, assigned staff, client records and the next action.
+*Existing illustrative sample; the detailed scope below is the updated offer.*
 
 **What you receive:**
 
-- Up to 7 SOPs, workflow maps and escalation checklists
-- A scoped web application MVP with up to 2 core functional modules
-- Dashboard, search or filtering, and up to 2 basic user roles where supported
-- Up to 2 rules or supported integrations, testing, source files and user/admin guide
+- Agreed business workflow, maps and operating instructions
+- Custom system dashboard with scoped operational modules and reporting
+- One responsive landing page and separate Contact Us page
+- WhatsApp notifications for agreed website events, subject to provider approval and client credentials
+- Testing, deployment, SOPs and one-month live customer test run
 
-**Program timeline:**
+**Weekly deliverables:**
 
-- **Month 1:** Define requirements, process maps and wireframes.
-- **Month 2:** Establish the data model and build the first working module.
-- **Month 3:** Complete the agreed modules, dashboard and workflow rules.
-- **Month 4:** Validate sample records, prepare draft SOPs, assist deployment and obtain pilot approval.
-- **Month 5 — Live customer test run:** Monitor approved real scenarios, address in-scope gaps, refine SOPs and complete final handover.
+- **Week 1: Operations discovery.** Stakeholder requirements, process inventory and priorities.
+- **Week 2: Workflow mapping.** Approved workflow, exceptions and ownership matrix.
+- **Week 3: System requirements.** Agreed modules, data fields, business rules and acceptance criteria.
+- **Week 4: Dashboard & website design.** Wireframes, navigation and access plan.
+- **Week 5: Data foundation.** Database structure, sample records and validation rules.
+- **Week 6: Dashboard core.** Working dashboard shell, navigation and summary metrics.
+- **Week 7: Operations module 1.** Working first agreed module and record actions.
+- **Week 8: Operations module 2.** Second agreed module or scoped enhancements.
+- **Week 9: Landing page build.** Responsive branded landing page and approved content.
+- **Week 10: Contact Us & messaging.** Separate Contact Us page, validation and routing.
+- **Week 11: WhatsApp provider setup.** Approved provider, consent, templates and credentials.
+- **Week 12: Website notification workflow.** Agreed triggers, delivery tests and failure handling.
+- **Week 13: System integration.** Connected website and dashboard with exception paths.
+- **Week 14: SOPs & user guide.** Draft workflow/dashboard SOPs and notification handling.
+- **Week 15: Acceptance testing.** End-to-end, mobile, access and error-case evidence.
+- **Week 16: Deployment & pilot readiness.** Approved launch, access, issues and pilot checklist.
+- **Week 17: Live test: launch & observe.** Approved live customer activity, baseline observations and scenario log.
+- **Week 18: Live test: validate exceptions.** Track real cases and escalations; simulate agreed rare cases if not encountered.
+- **Week 19: Live test: refine & recheck.** Correct in-scope issues, update SOPs and retest agreed scenarios.
+- **Week 20: Live test: final handover.** Final scenario log, updated SOPs, limitations, walkthrough and client sign-off.
 
 <a name="05-complete-operations-launch"></a>
 
@@ -139,29 +182,50 @@ Give your team a purpose-built workspace for agreed daily operations, tasks and 
 
 **7 months · From $6,500 USD ($6,000 implementation + $500 live test run)**
 
-Connect customer-facing lead capture to an internal system, document the processes, and prepare the workflow for a trained Virtual Assistant.
+Build a complex role-based business system with coordinated workflows, operational dashboards and WhatsApp notifications.
 
 ![Landing page, integrated workflow, internal system with three modules, and SOP and VA handover plan](assets/05-complete-operations-launch.png)
 
-**Sample scenario:** An integrated home-service business concept: website inquiries enter the internal system, the team manages client and appointment records, and a VA receives a structured training plan.
+*Existing illustrative sample; the detailed scope below is the updated offer.*
 
 **What you receive:**
 
-- Up to 10 SOPs, process maps, checklists and quality standards
-- One responsive landing website (up to 5 content sections)
-- One internal MVP with up to 3 core modules, dashboard and up to 2 basic roles where supported
-- Lead capture connected to the system; up to 3 bounded rules or integrations in total
-- Testing, deployment assistance, guides and a VA role and training checklist
+- Multiple agreed workflows, maps, SOPs and escalation rules
+- Complex custom system dashboard with scoped modules, reporting and integrations
+- Separate individual logins and server-enforced permissions for agreed roles
+- WhatsApp notifications for approved workflow events with consent and failure handling
+- Testing, deployment, user/admin guides and one-month live customer test run
 
-**Program timeline:**
+**Weekly deliverables:**
 
-- **Month 1:** Audit operations, establish scope and document requirements.
-- **Month 2:** Design and build the responsive landing website.
-- **Month 3:** Design the internal system and develop the first core module.
-- **Month 4:** Build remaining modules, connect lead capture and configure agreed rules.
-- **Month 5:** Test end-to-end workflows with sample data and draft SOPs.
-- **Month 6:** Refine and deploy with assistance; prepare draft handover and VA onboarding plan.
-- **Month 7 — Live customer test run:** Monitor approved real scenarios, address in-scope gaps, refine SOPs and complete final handover.
+- **Week 1: Operations audit.** Current-state map, business goals and bottlenecks.
+- **Week 2: Stakeholder requirements.** Role needs, system requirements and priorities.
+- **Week 3: Future workflow design.** Approved workflows, exceptions and responsibilities.
+- **Week 4: Scope & acceptance criteria.** Agreed modules, deliverables, boundaries and criteria.
+- **Week 5: Role & permission design.** Approved roles, access matrix and provisioning plan.
+- **Week 6: System architecture.** Data model, module boundaries, integrations and environments.
+- **Week 7: Dashboard wireframes.** Role-aware views, navigation and reporting design.
+- **Week 8: Database & foundation.** Schema, validation, sample records and app foundation.
+- **Week 9: Authentication & individual logins.** Login, session and password handling prototype.
+- **Week 10: Role permissions.** Server-enforced permissions and cross-role access tests.
+- **Week 11: Core module 1.** First agreed module and record-management flow.
+- **Week 12: Core module 2.** Second agreed module and workflow rules.
+- **Week 13: Core module 3 / complex workflow.** Third agreed module or advanced workflow features.
+- **Week 14: Operational dashboard.** KPI views, filters and role-appropriate reporting.
+- **Week 15: Workflow automation.** Agreed triggers, task transitions and exceptions.
+- **Week 16: WhatsApp provider setup.** Approved provider, consent, credentials and templates.
+- **Week 17: WhatsApp notifications.** Workflow notification rules, delivery and failure tests.
+- **Week 18: Integration & reporting.** Connected modules, consistent records and reconciliation.
+- **Week 19: Role-based acceptance tests.** Permissions, invalid-access cases and account controls.
+- **Week 20: Workflow & system SOPs.** Draft SOP library, checklists and escalation procedures.
+- **Week 21: User/admin guides.** Role-specific instructions, account and messaging guides.
+- **Week 22: End-to-end system testing.** Representative records, integrations and error cases.
+- **Week 23: Refinement & acceptance.** Corrected gaps, client feedback and readiness approval.
+- **Week 24: Deployment & pilot readiness.** Approved deployment, roles, safeguards and pilot checklist.
+- **Week 25: Live test: launch & observe.** Approved live customer activity, baseline observations and scenario log.
+- **Week 26: Live test: validate exceptions.** Track real cases and escalations; simulate agreed rare cases if not encountered.
+- **Week 27: Live test: refine & recheck.** Correct in-scope issues, update SOPs and retest agreed scenarios.
+- **Week 28: Live test: final handover.** Final scenario log, updated SOPs, limitations, walkthrough and client sign-off.
 
 ## Separate optional program — VA Placement & SOP Training
 
