@@ -21,7 +21,7 @@
   try{
    const r=await fetch('/api/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json();
    if(!r.ok)throw Error(j.error||'Unable to sign in.');
-   form.elements.password.value='';location.replace('/workspace/');
+   form.elements.password.value='';form.elements.activationCode.value='';location.replace(j.requiresPasswordChange?'/workspace/set-password.html':'/workspace/');
   }catch(e){form.elements.password.value='';reset();status(e.message,true);}
  });
  init();

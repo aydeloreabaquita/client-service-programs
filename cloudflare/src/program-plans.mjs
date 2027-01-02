@@ -340,6 +340,147 @@ export default [
     ]
   },
   {
+    "key": "website-order-system",
+    "name": "Website & Order Management System",
+    "old": "Website & Order Management System",
+    "months": 6,
+    "fee": 5500,
+    "summary": "A responsive landing page, connected order system, operations dashboard, workflow and WhatsApp notifications.",
+    "outcome": "Connect a customer-facing landing page to a dedicated order management system with a dashboard and WhatsApp notifications for approved order events.",
+    "best": "Businesses that need a connected customer ordering journey and a structured order operations system.",
+    "scope": [
+      "Agreed business workflow, process maps and operating instructions",
+      "One responsive landing page with connected order intake and contact messaging",
+      "Custom order management system for creating, tracking and updating orders",
+      "System dashboard for order statuses, assignments, search and agreed reporting",
+      "WhatsApp notifications triggered by approved order events, subject to provider approval and client credentials",
+      "Testing, deployment, order-system SOPs and one-month live customer test run"
+    ],
+    "implementationWeeks": 20,
+    "weeks": [
+      {
+        "title": "Operations discovery",
+        "deliverable": "Approved priorities, order process inventory and customer journey.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Workflow mapping",
+        "deliverable": "Approved workflow, order stages, roles and exception paths.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Order-system requirements",
+        "deliverable": "Agreed order fields, statuses, pricing rules and acceptance criteria.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "System and landing-page design",
+        "deliverable": "Approved dashboard and landing-page wireframes, content and access plan.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Data foundation",
+        "deliverable": "Database schema, validation and representative test records.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Dashboard foundation",
+        "deliverable": "Working dashboard, navigation, summary metrics and filtering.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Order intake design",
+        "deliverable": "Approved order form, required inputs and validation behavior.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Order management module",
+        "deliverable": "Working order list, record details and order creation.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Order lifecycle",
+        "deliverable": "Status transitions, assignments and operational exception handling.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Dashboard reporting",
+        "deliverable": "Order counts, status breakdowns and agreed KPI/reporting views.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Responsive landing page",
+        "deliverable": "Approved landing-page content, mobile layout and order call to action.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Connect landing page to orders",
+        "deliverable": "Working intake route from the website to the order system.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Customer messaging flow",
+        "deliverable": "Order confirmation and contact messaging; consent and escalation steps.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "WhatsApp provider setup",
+        "deliverable": "Approved business messaging provider, client credentials and templates.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "WhatsApp notifications",
+        "deliverable": "Agreed order-event triggers, test notifications and delivery failure handling.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "System integration",
+        "deliverable": "Connected website, order dashboard and notification workflows.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Workflow and system SOPs",
+        "deliverable": "Draft operating procedures, order tracking and notification guides.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "End-to-end acceptance testing",
+        "deliverable": "Representative order scenarios, mobile checks, errors and test evidence.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Refinement and client review",
+        "deliverable": "Corrected in-scope issues, feedback and deployment approval.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Deployment and pilot readiness",
+        "deliverable": "Approved launch, access handover, known issues and live-test checklist.",
+        "kind": "Deliverable"
+      },
+      {
+        "title": "Live test: launch & observe",
+        "deliverable": "Approved live customer activity, baseline observations and scenario log.",
+        "kind": "Test run"
+      },
+      {
+        "title": "Live test: validate exceptions",
+        "deliverable": "Track real cases and escalations; simulate agreed rare cases if not encountered.",
+        "kind": "Test run"
+      },
+      {
+        "title": "Live test: refine & recheck",
+        "deliverable": "Correct in-scope issues, update SOPs and retest agreed scenarios.",
+        "kind": "Test run"
+      },
+      {
+        "title": "Live test: final handover",
+        "deliverable": "Final scenario log, updated SOPs, limitations, walkthrough and client sign-off.",
+        "kind": "Test run"
+      }
+    ]
+  },
+  {
     "key": "complete-operations-launch",
     "name": "Complete Business Operations Launch",
     "old": "Complete Business Operations Launch",

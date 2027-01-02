@@ -20,7 +20,8 @@ We help founders and small businesses turn scattered, manual processes into orga
 | [02 — Smart Spreadsheet & Website](#02-smart-spreadsheet) | Businesses needing a web presence with a maintainable intake and sheet process. | 3 months | **$2,000** |
 | [03 — Website & Order Tracking](#03-website-lead-workflow) | Service and order-based businesses needing an online presence and order tracking. | 3 months | **$2,500** |
 | [04 — Custom Operations System](#04-custom-operations-system) | Businesses needing a focused operations system alongside a website and notifications. | 5 months | **$4,500** |
-| [05 — Complete Business Operations Launch](#05-complete-operations-launch) | Growing teams needing multi-role access and more complex connected operations. | 7 months | **$6,500** |
+| [05 — Website & Order Management System](#05-website-order-system) | Businesses that need a connected customer ordering journey and a structured order operations system. | 6 months | **$5,500** |
+| [06 — Complete Business Operations Launch](#06-complete-operations-launch) | Growing teams needing multi-role access and more complex connected operations. | 7 months | **$6,500** |
 
 All prices are starting fixed project fees in USD, including a separately itemized $500 one-month live customer test run, not monthly recurring fees. Each project is confirmed through an agreed statement of work. Third-party hosting, subscriptions, messaging-provider fees, integrations, major changes and ongoing VA hours are separate unless included in the written quote. WhatsApp notifications require an approved business messaging provider, consent and supported templates.
 
@@ -176,15 +177,62 @@ Connect your website and Contact Us process to a custom operations dashboard wit
 - **Week 19: Live test: refine & recheck.** Correct in-scope issues, update SOPs and retest agreed scenarios.
 - **Week 20: Live test: final handover.** Final scenario log, updated SOPs, limitations, walkthrough and client sign-off.
 
-<a name="05-complete-operations-launch"></a>
+<a name="05-website-order-system"></a>
 
-### 05 — Complete Business Operations Launch
+### 05 — Website & Order Management System
+
+**6 months · From $5,500 USD ($5,000 implementation + $500 live test run)**
+
+Connect a customer-facing landing page to a dedicated order management system with a dashboard and WhatsApp notifications for approved order events.
+
+![Illustrative landing page, order operation dashboard and notifications](assets/05-website-order-system.png)
+
+**What you receive:**
+
+- Agreed business workflow, process maps and operating instructions
+- One responsive landing page with connected order intake and contact messaging
+- Custom order management system for creating, tracking and updating orders
+- System dashboard for order statuses, assignments, search and agreed reporting
+- WhatsApp notifications triggered by approved order events, subject to provider approval and client credentials
+- Testing, deployment, order-system SOPs and one-month live customer test run
+
+**Weekly deliverables:**
+
+- **Week 1: Operations discovery.** Approved priorities, order process inventory and customer journey.
+- **Week 2: Workflow mapping.** Approved workflow, order stages, roles and exception paths.
+- **Week 3: Order-system requirements.** Agreed order fields, statuses, pricing rules and acceptance criteria.
+- **Week 4: System and landing-page design.** Approved dashboard and landing-page wireframes, content and access plan.
+- **Week 5: Data foundation.** Database schema, validation and representative test records.
+- **Week 6: Dashboard foundation.** Working dashboard, navigation, summary metrics and filtering.
+- **Week 7: Order intake design.** Approved order form, required inputs and validation behavior.
+- **Week 8: Order management module.** Working order list, record details and order creation.
+- **Week 9: Order lifecycle.** Status transitions, assignments and operational exception handling.
+- **Week 10: Dashboard reporting.** Order counts, status breakdowns and agreed KPI/reporting views.
+- **Week 11: Responsive landing page.** Approved landing-page content, mobile layout and order call to action.
+- **Week 12: Connect landing page to orders.** Working intake route from the website to the order system.
+- **Week 13: Customer messaging flow.** Order confirmation and contact messaging; consent and escalation steps.
+- **Week 14: WhatsApp provider setup.** Approved business messaging provider, client credentials and templates.
+- **Week 15: WhatsApp notifications.** Agreed order-event triggers, test notifications and delivery failure handling.
+- **Week 16: System integration.** Connected website, order dashboard and notification workflows.
+- **Week 17: Workflow and system SOPs.** Draft operating procedures, order tracking and notification guides.
+- **Week 18: End-to-end acceptance testing.** Representative order scenarios, mobile checks, errors and test evidence.
+- **Week 19: Refinement and client review.** Corrected in-scope issues, feedback and deployment approval.
+- **Week 20: Deployment and pilot readiness.** Approved launch, access handover, known issues and live-test checklist.
+- **Week 21: Live test: launch & observe.** Approved live customer activity, baseline observations and scenario log.
+- **Week 22: Live test: validate exceptions.** Track real cases and escalations; simulate agreed rare cases if not encountered.
+- **Week 23: Live test: refine & recheck.** Correct in-scope issues, update SOPs and retest agreed scenarios.
+- **Week 24: Live test: final handover.** Final scenario log, updated SOPs, limitations, walkthrough and client sign-off.
+
+<a name="05-complete-operations-launch"></a>
+<a name="06-complete-operations-launch"></a>
+
+### 06 — Complete Business Operations Launch
 
 **7 months · From $6,500 USD ($6,000 implementation + $500 live test run)**
 
 Build a complex role-based business system with coordinated workflows, operational dashboards and WhatsApp notifications.
 
-![Landing page, integrated workflow, internal system with three modules, and SOP and VA handover plan](assets/05-complete-operations-launch.png)
+![Complex operations dashboard, role-based accounts, workflow and WhatsApp notifications](assets/06-complete-operations-launch.png)
 
 *Existing illustrative sample; the detailed scope below is the updated offer.*
 
@@ -236,7 +284,7 @@ After the live test run and final SOP approval, you may choose to hire a Virtual
 - **Guided practice:** review tasks and readiness before handover.
 - **Ongoing VA work:** coordinate agreed VA hours and billing.
 
-This is a separate engagement, not included in the five workflow and system project fees. The business covers the VA's agreed hourly rate, billed through Stride Virtual Support. Training scope, hours, start date and billing terms are confirmed before the engagement begins. The client supplies appropriate access, policies and final approval.
+This is a separate engagement, not included in the six workflow and system project fees. The business covers the VA's agreed hourly rate, billed through Stride Virtual Support. Training scope, hours, start date and billing terms are confirmed before the engagement begins. The client supplies appropriate access, policies and final approval.
 
 [Explore the VA program](https://aydeloreabaquita.github.io/client-service-programs/index.html#va)
 
@@ -305,7 +353,7 @@ One consolidated revision round per weekly batch is included. The client provide
 
 [Full service proposal](https://github.com/aydeloreabaquita/aydeloreabaquita.github.io/blob/client-services-proposal/client-services/README.md) · [Portfolio](https://aydeloreabaquita.github.io/)
 
-If opening this repository locally, open **index.html** for the landing page, **about.html** for the separate About Us page, and **programs.html** for the separate program catalog. The GitHub README also contains the five sample images and program scopes.
+If opening this repository locally, open **index.html** for the landing page, **about.html** for the separate About Us page, and **programs.html** for the separate program catalog. The GitHub README also contains the six sample images and program scopes.
 
 
 ## Discovery requests and internal team operations

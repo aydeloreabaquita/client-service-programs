@@ -86,69 +86,147 @@ async function sheetsSnapshot(request,env){
   return reply({version:1,generated_at:time(),leads:leads.results,tasks:tasks.results});
 }
 const SESSION_COOKIE='__Host-stride_session';
+const SETUP_COOKIE='__Host-stride_setup';
 const SESSION_SECONDS=8*60*60;
-const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),v=>v.toString(16).padStart(2,'0')).join('');
-// Each founder has an independently configured Worker secret. No shared or default password.
+const SETUP_SECONDS=10*60;
+const PBKDF2_ITERATIONS=100000;
+const bytesToHex=bytes=>Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('');
+const randomHex=(n=32)=>bytesToHex(crypto.getRandomValues(new Uint8Array(n)));
+const digest=async value=>bytesToHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));
+const FOUNDERS=[
+  {username:'aydelorea',name:OWNERS[0],legacy:'PORTAL_PASSWORD_AYDELOREA',invite:'PORTAL_ACTIVATION_AYDELOREA'},
+  {username:'jaysona',name:OWNERS[1],legacy:'PORTAL_PASSWORD_JAYSONA',invite:'PORTAL_ACTIVATION_JAYSONA'}
+];
+function strongSecret(value){return typeof value==='string'&&value.length>=32&&value.length<=256;}
+function pepperEnabled(env){return available(env)&&strongSecret(env.PORTAL_AUTH_PEPPER);}
 function passwordAccounts(env){
-  const entries=[{username:'aydelorea',name:OWNERS[0],password:env.PORTAL_PASSWORD_AYDELOREA},{username:'jaysona',name:OWNERS[1],password:env.PORTAL_PASSWORD_JAYSONA}];
-  const configured=entries.filter(a=>typeof a.password==='string'&&a.password.length>=20&&a.password.length<=256);
+  const configured=FOUNDERS.map(a=>({...a,password:env[a.legacy]})).filter(a=>typeof a.password==='string'&&a.password.length>=20&&a.password.length<=256);
   if(configured.length===2&&configured[0].password===configured[1].password)return [];
   return configured;
 }
-function passwordEnabled(env){return available(env)&&passwordAccounts(env).length>0;}
-function sameDigest(a,b){if(typeof a!=='string'||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
-function cookieToken(req){const found=(req.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(SESSION_COOKIE+'='));const token=found?.slice(SESSION_COOKIE.length+1)||'';return /^[a-f0-9]{64}$/.test(token)?token:null;}
-function sessionCookie(token,maxAge){return SESSION_COOKIE+'='+token+'; Path=/; Max-Age='+maxAge+'; Secure; HttpOnly; SameSite=Strict';}
-function cookieReply(data,token,maxAge,status=200){return new Response(JSON.stringify(data),{status,headers:{...JSON_HEADERS,'Set-Cookie':sessionCookie(token,maxAge)}});}
-async function credentialTag(account,tokenHash){return digest('Stride session v2:'+tokenHash+':'+account.username+':'+account.password);}
+function passwordEnabled(env){return available(env)&&(pepperEnabled(env)||passwordAccounts(env).length>0);}
+function sameDigest(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
+async function sameText(a,b){const [ah,bh]=await Promise.all([digest(a),digest(b)]);return sameDigest(ah,bh);}
+function cookieToken(req,name=SESSION_COOKIE){const found=(req.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='));const token=found?.slice(name.length+1)||'';return /^[a-f0-9]{64}$/.test(token)?token:null;}
+function sessionCookie(token,maxAge,name=SESSION_COOKIE){return name+'='+token+'; Path=/; Max-Age='+maxAge+'; Secure; HttpOnly; SameSite=Strict';}
+function cookieReply(data,token,maxAge,status=200,name=SESSION_COOKIE,clearOther=false){
+  const headers=new Headers(JSON_HEADERS);headers.append('Set-Cookie',sessionCookie(token,maxAge,name));
+  if(clearOther)headers.append('Set-Cookie',sessionCookie('',0,name===SESSION_COOKIE?SETUP_COOKIE:SESSION_COOKIE));
+  return new Response(JSON.stringify(data),{status,headers});
+}
+async function legacyTag(account,tokenHash){return digest('Stride session v2:'+tokenHash+':'+account.username+':'+account.password);}
+async function accountTag(account,row,tokenHash){return digest('Stride session v3:'+tokenHash+':'+account.username+':'+row.verifier+':'+row.salt);}
+async function ensureAuthTables(env){
+  // Existing data and schema are preserved. Separate tables contain only authentication material.
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS portal_sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL, credential_tag TEXT NOT NULL)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS portal_login_attempts (bucket TEXT PRIMARY KEY, n INTEGER NOT NULL, expires_at INTEGER NOT NULL)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS portal_accounts (username TEXT PRIMARY KEY, salt TEXT NOT NULL, verifier TEXT NOT NULL, iterations INTEGER NOT NULL, created_at TEXT NOT NULL)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS portal_setup_sessions (token_hash TEXT PRIMARY KEY, username TEXT NOT NULL, expires_at INTEGER NOT NULL)').run();
+}
+async function accountRow(env,username){return env.DB.prepare('SELECT username,salt,verifier,iterations FROM portal_accounts WHERE username=?').bind(username).first();}
+async function personalVerifier(env,account,password,salt,iterations=PBKDF2_ITERATIONS){
+  // A server-only pepper separates authentication from the database and Sheets sync credentials.
+  // Workers limits WebCrypto PBKDF2 to 100k iterations on some runtimes; use the platform-compatible
+  // work factor with a per-user random salt, mandatory independent high-entropy pepper and long passwords.
+  const encoder=new TextEncoder(),pepper=await crypto.subtle.importKey('raw',encoder.encode(env.PORTAL_AUTH_PEPPER),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const keyed=await crypto.subtle.sign('HMAC',pepper,encoder.encode('Stride personal password v1:'+account.username+'\u0000'+password));
+  const key=await crypto.subtle.importKey('raw',keyed,'PBKDF2',false,['deriveBits']);
+  return bytesToHex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:encoder.encode(salt),iterations},key,256));
+}
 async function sessionIdentity(req,env){
   if(!passwordEnabled(env))return null;
   const token=cookieToken(req);if(!token)return null;
-  const tokenHash=await digest(token);
-  const row=await env.DB.prepare('SELECT expires_at,credential_tag FROM portal_sessions WHERE token_hash=?').bind(tokenHash).first();
+  await ensureAuthTables(env);
+  const tokenHash=await digest(token),row=await env.DB.prepare('SELECT expires_at,credential_tag FROM portal_sessions WHERE token_hash=?').bind(tokenHash).first();
   if(!row||row.expires_at<=Math.floor(Date.now()/1000))return null;
-  for(const account of passwordAccounts(env)){
-    if(sameDigest(row.credential_tag,await credentialTag(account,tokenHash)))return {username:account.username,name:account.name,mode:'password'};
+  const legacy=passwordAccounts(env);
+  for(const account of FOUNDERS){
+    const stored=await accountRow(env,account.username);
+    const old=legacy.find(a=>a.username===account.username);
+    // Enrolled accounts never fall back to a legacy secret, even when configuration is incomplete.
+    const tag=stored?(pepperEnabled(env)?await accountTag(account,stored,tokenHash):null):(old?await legacyTag(old,tokenHash):null);
+    if(tag&&sameDigest(row.credential_tag,tag))return {username:account.username,name:account.name,mode:'password'};
   }
   return null;
-}
-async function ensureAuthTables(env){
-  // Idempotent setup for existing D1 deployments. No customer records are changed.
-  await env.DB.prepare('CREATE TABLE IF NOT EXISTS portal_sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL, credential_tag TEXT NOT NULL)').run();
-  await env.DB.prepare('CREATE TABLE IF NOT EXISTS portal_login_attempts (bucket TEXT PRIMARY KEY, n INTEGER NOT NULL, expires_at INTEGER NOT NULL)').run();
 }
 async function incrementAttempt(env,bucket,expiry){
   const r=await env.DB.prepare('INSERT INTO portal_login_attempts(bucket,n,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET n=n+1 RETURNING n').bind(bucket,expiry).first();
   return r.n;
 }
+async function rateLimit(req,env){
+  const now=Math.floor(Date.now()/1000),windowId=Math.floor(now/900),expiry=(windowId+1)*900;
+  const ip=await digest('Stride IP v2:'+env.TURNSTILE_SECRET+'|'+(req.headers.get('CF-Connecting-IP')||'unknown'));
+  const n=await incrementAttempt(env,'ip:'+ip+':'+windowId,expiry);
+  if(n>6)return false;
+  const g=await incrementAttempt(env,'team:'+windowId,expiry);return g<=30;
+}
+async function issueSession(env,account,stored=null,legacy=null){
+  const now=Math.floor(Date.now()/1000),token=randomHex(),tokenHash=await digest(token);
+  const tag=stored?await accountTag(account,stored,tokenHash):await legacyTag(legacy,tokenHash);
+  await env.DB.prepare('DELETE FROM portal_sessions WHERE expires_at<=?').bind(now).run();
+  await env.DB.prepare('DELETE FROM portal_login_attempts WHERE expires_at<=?').bind(now).run();
+  await env.DB.prepare('INSERT INTO portal_sessions(token_hash,expires_at,credential_tag) VALUES(?,?,?)').bind(tokenHash,now+SESSION_SECONDS,tag).run();
+  return cookieReply({ok:true,requiresPasswordChange:false},token,SESSION_SECONDS,200,SESSION_COOKIE,true);
+}
+async function issueSetup(env,account){
+  const now=Math.floor(Date.now()/1000),token=randomHex();
+  await env.DB.prepare('DELETE FROM portal_setup_sessions WHERE expires_at<=?').bind(now).run();
+  await env.DB.prepare('INSERT INTO portal_setup_sessions(token_hash,username,expires_at) VALUES(?,?,?)').bind(await digest(token),account.username,now+SETUP_SECONDS).run();
+  // The restricted setup cookie is not a workspace login and cannot retrieve client data.
+  return cookieReply({ok:true,requiresPasswordChange:true},token,SETUP_SECONDS,200,SETUP_COOKIE,true);
+}
 async function passwordLogin(req,env){
   if(!requireOrigin(req))return fail('Invalid request origin.',403);
   if(!passwordEnabled(env))return fail('Dashboard login is not yet configured.',503);
   const d=await body(req);
-  if(typeof d.username!=='string'||typeof d.password!=='string'||d.username.length>40||d.password.length>256)return fail('Invalid username or password.',401);
+  if(typeof d.username!=='string'||typeof d.password!=='string'||d.username.length>40||d.password.length>256||(d.activationCode!==undefined&&(typeof d.activationCode!=='string'||d.activationCode.length>256)))return fail('Invalid sign-in details.',401);
   if(!(await turnstileCheck(d.turnstileToken,env,req)))return fail('Security verification expired or failed. Please try again.',403);
   await ensureAuthTables(env);
-  const now=Math.floor(Date.now()/1000),windowId=Math.floor(now/900),expiry=(windowId+1)*900;
-  const ip=await digest('Stride IP v2:'+env.TURNSTILE_SECRET+'|'+(req.headers.get('CF-Connecting-IP')||'unknown'));
-  const n=await incrementAttempt(env,'ip:'+ip+':'+windowId,expiry);
-  if(n>6)return fail('Too many attempts. Please try again in 15 minutes.',429);
-  const g=await incrementAttempt(env,'team:'+windowId,expiry);
-  if(g>30)return fail('Too many attempts. Please try again in 15 minutes.',429);
-  const account=passwordAccounts(env).find(a=>a.username===d.username.trim().toLowerCase());
-  const [a,b]=await Promise.all([digest(d.password),digest(account?.password||'Stride invalid account placeholder')]);
-  if(!sameDigest(a,b)||!account)return fail('Invalid username or password.',401);
-  const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
-  // A sign-in must not revoke the other founder's session. Rotation invalidates only matching old credentials.
-  await env.DB.prepare('DELETE FROM portal_sessions WHERE expires_at<=?').bind(now).run();
-  await env.DB.prepare('DELETE FROM portal_login_attempts WHERE expires_at<=?').bind(now).run();
-  const tokenHash=await digest(token);
-  await env.DB.prepare('INSERT INTO portal_sessions(token_hash,expires_at,credential_tag) VALUES(?,?,?)').bind(tokenHash,now+SESSION_SECONDS,await credentialTag(account,tokenHash)).run();
-  return cookieReply({ok:true},token,SESSION_SECONDS);
+  if(!(await rateLimit(req,env)))return fail('Too many attempts. Please try again in 15 minutes.',429);
+  const account=FOUNDERS.find(a=>a.username===d.username.trim().toLowerCase());
+  if(!account)return fail('Invalid sign-in details.',401);
+  const stored=await accountRow(env,account.username);
+  if(stored){
+    if(!pepperEnabled(env)||stored.iterations!==PBKDF2_ITERATIONS)return fail('Dashboard sign-in is unavailable for this account.',503);
+    const verifier=await personalVerifier(env,account,d.password,stored.salt,stored.iterations);
+    if(!sameDigest(verifier,stored.verifier))return fail('Invalid sign-in details.',401);
+    return issueSession(env,account,stored);
+  }
+  const legacy=passwordAccounts(env).find(a=>a.username===account.username);
+  if(legacy&&await sameText(d.password,legacy.password)){
+    // Preserve existing individually configured credentials; migrate them through setup when enabled.
+    return pepperEnabled(env)?issueSetup(env,account):issueSession(env,account,null,legacy);
+  }
+  const invite=env[account.invite],temporary=env.PORTAL_INITIAL_PASSWORD,otherInvite=env[FOUNDERS.find(a=>a!==account).invite];
+  if(!pepperEnabled(env)||!strongSecret(invite)||invite===otherInvite||invite===env.PORTAL_AUTH_PEPPER||typeof temporary!=='string'||temporary.length<8||temporary.length>256||
+      !d.activationCode||!(await sameText(d.activationCode,invite))||!(await sameText(d.password,temporary)))return fail('Invalid sign-in details. On first login, enter your private activation code as well as the temporary password.',401);
+  return issueSetup(env,account);
+}
+async function passwordSetup(req,env){
+  if(!requireOrigin(req))return fail('Invalid request origin.',403);
+  if(!pepperEnabled(env))return fail('Password setup is unavailable.',503);
+  const token=cookieToken(req,SETUP_COOKIE);if(!token)return fail('Setup session expired. Return to sign-in.',401);
+  await ensureAuthTables(env);
+  const setup=await env.DB.prepare('SELECT username,expires_at FROM portal_setup_sessions WHERE token_hash=?').bind(await digest(token)).first();
+  const account=setup&&FOUNDERS.find(a=>a.username===setup.username);
+  if(!account||setup.expires_at<=Math.floor(Date.now()/1000)||await accountRow(env,account.username))return fail('Setup session expired or already used. Return to sign-in.',401);
+  const d=await body(req);
+  if(typeof d.password!=='string'||d.password.length<16||d.password.length>128||d.password!==d.confirmPassword||d.password===env.PORTAL_INITIAL_PASSWORD||d.password===env[account.legacy]||d.password===env[account.invite])return fail('Choose a new personal password of 16–128 characters and confirm it. Do not reuse the temporary password or activation code.');
+  const salt=randomHex(16),verifier=await personalVerifier(env,account,d.password,salt);
+  const inserted=await env.DB.prepare('INSERT INTO portal_accounts(username,salt,verifier,iterations,created_at) VALUES(?,?,?,?,?) ON CONFLICT(username) DO NOTHING').bind(account.username,salt,verifier,PBKDF2_ITERATIONS,time()).run();
+  if(!inserted.meta.changes)return fail('This account has already been activated. Return to sign-in.',409);
+  await env.DB.prepare('DELETE FROM portal_setup_sessions WHERE username=?').bind(account.username).run();
+  return issueSession(env,account,{salt,verifier,iterations:PBKDF2_ITERATIONS});
 }
 async function passwordLogout(req,env){
   if(!requireOrigin(req))return fail('Invalid request origin.',403);
-  const token=cookieToken(req);if(token&&passwordEnabled(env)){await ensureAuthTables(env);await env.DB.prepare('DELETE FROM portal_sessions WHERE token_hash=?').bind(await digest(token)).run();}
-  return cookieReply({ok:true},'',0);
+  if(passwordEnabled(env)){
+    await ensureAuthTables(env);
+    const token=cookieToken(req),setup=cookieToken(req,SETUP_COOKIE);
+    if(token)await env.DB.prepare('DELETE FROM portal_sessions WHERE token_hash=?').bind(await digest(token)).run();
+    if(setup)await env.DB.prepare('DELETE FROM portal_setup_sessions WHERE token_hash=?').bind(await digest(setup)).run();
+  }
+  return cookieReply({ok:true},'',0,200,SESSION_COOKIE,true);
 }
 // Weekly project templates are explicitly applied by a founder, never automatically on an inquiry.
 async function ensurePlanTable(env){
@@ -227,8 +305,9 @@ export default {async fetch(request,env){
   if(path==='/api/integrations/sheets')return await sheetsSnapshot(request,env);
   if(path==='/api/login/config'&&method==='GET')return reply({enabled:passwordEnabled(env),sitekey:passwordEnabled(env)?env.TURNSTILE_SITE_KEY:''});
   if(path==='/api/login'&&method==='POST')return await passwordLogin(request,env);
+  if(path==='/api/password/setup'&&method==='POST')return await passwordSetup(request,env);
   if(path==='/api/logout'&&method==='POST')return await passwordLogout(request,env);
-  if(['/workspace/login.html','/workspace/login.js','/workspace/login.css'].includes(path)&&['GET','HEAD'].includes(method))return privateAsset(await env.ASSETS.fetch(request),true);
+  if(['/workspace/login.html','/workspace/login.js','/workspace/login.css','/workspace/set-password.html','/workspace/set-password.js'].includes(path)&&['GET','HEAD'].includes(method))return privateAsset(await env.ASSETS.fetch(request),true);
   if(path==='/api/config'&&method==='GET')return reply({accepting:available(env),sitekey:available(env)?env.TURNSTILE_SITE_KEY:''});
   if(path==='/api/inquiries'&&method==='POST'){
     if(!available(env))return fail('Website messaging is not configured. Please use email or WhatsApp.',503);
